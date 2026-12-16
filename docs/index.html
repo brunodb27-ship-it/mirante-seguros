@@ -428,6 +428,14 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .sq .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 6px 0 4px;vertical-align:middle}
 .sq .banner{padding:12px 16px;border-radius:14px;background:var(--brand-soft);border:1px dashed var(--brand);font-size:13px;color:var(--ink2)}
 .sq-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line2);font:600 10px/1 var(--f-body);color:var(--muted);cursor:help;margin-left:4px;vertical-align:1px;text-transform:none;letter-spacing:0}
+/* ===== Abas do topo, 2026-12: destaque discreto, uma linha só ===== */
+nav.abas{align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.abas::-webkit-scrollbar{display:none}
+nav.abas button{white-space:nowrap;padding:7px 12px;border-radius:8px;line-height:1.2}
+nav.abas button:hover{background:rgba(255,255,255,.06)}
+nav.abas button[aria-selected="true"]{background:rgba(255,255,255,.12);color:#FFFFFF;font-weight:600}
+nav.abas .pilula{border-radius:8px;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 var(--focus,#F5B942)}
+nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
 </style>
 </head>
 <body>
