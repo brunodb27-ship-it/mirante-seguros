@@ -428,6 +428,31 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .sq .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 6px 0 4px;vertical-align:middle}
 .sq .banner{padding:12px 16px;border-radius:14px;background:var(--brand-soft);border:1px dashed var(--brand);font-size:13px;color:var(--ink2)}
 .sq-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line2);font:600 10px/1 var(--f-body);color:var(--muted);cursor:help;margin-left:4px;vertical-align:1px;text-transform:none;letter-spacing:0}
+/* ===== Abas do topo, 2026-12: destaque discreto, uma linha só ===== */
+nav.abas{align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.abas::-webkit-scrollbar{display:none}
+nav.abas button{white-space:nowrap;padding:7px 12px;border-radius:8px;line-height:1.2}
+nav.abas button:hover{background:rgba(255,255,255,.06)}
+nav.abas button[aria-selected="true"]{background:rgba(255,255,255,.12);color:#FFFFFF;font-weight:600}
+nav.abas .pilula{border-radius:8px;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 var(--focus,#F5B942)}
+nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
+
+/* ===== Resultados, 2026-12: margens das tabelas, linha em destaque, valores dos cartões ===== */
+.sq .tab-wrap{margin:0 24px;padding-bottom:2px}
+.sq .painel>.nota{padding-left:24px!important;padding-right:24px!important}
+.sq tr.foco td{background:var(--focus-soft)!important}
+.sq tr.foco td:first-child{box-shadow:inset 3px 0 0 var(--focus)}
+.sq tr.foco td b{color:var(--ink)}
+.sq tr.foco td.pos-n{color:var(--ink);font-weight:700}
+.sq .kpi .k,.sq .kpi .v,.sq .kpi .d{display:block}
+.sq .kpi .v{white-space:nowrap}
+.foco-sel label{white-space:nowrap}
+@media (max-width:1240px){nav.abas button{padding:7px 8px;font-size:14px}.marca small{display:none}.foco-sel label{display:none}.foco-sel select{max-width:150px}}
+.sq td.l{white-space:normal;min-width:150px;max-width:300px}
+.sq td.l.pos-n{min-width:0}
+.sq th{white-space:normal;vertical-align:bottom}
+.sq th[data-sqord="n"],.sq th[data-sqcs="n"]{text-align:left}
+@media (max-width:640px){.sq .tab-wrap{margin:0 12px}.sq .painel>.nota{padding-left:12px!important;padding-right:12px!important}}
 </style>
 </head>
 <body>
@@ -1343,7 +1368,7 @@ function sqUnidades(nivel,f){
     const k=nivel==='grupo'?c.g:c.c;
     let u=out.get(k);
     if(!u){ u={k,n:nivel==='grupo'?(D.gnome[c.g]||c.n):c.n,sub:nivel==='grupo'?'':(D.gnome[c.g]&&c.g.startsWith('g:')?D.gnome[c.g]:''),
-      temB:false,l:0,l0:0,pg:0,pg0:0,pgr:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
+      g:c.g,temB:false,l:0,l0:0,pg:0,pg0:0,pgr:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
     u.ncias++;
     if(c.b){ u.temB=true; u.l+=c.b.l; u.l0+=c.b.l0; u.pg+=c.b.pg; u.pg0+=c.b.pg0; u.pgr+=(c.b.pgr!=null?c.b.pgr:c.b.pg); u.pe+=c.b.pe; u.pl+=c.b.pl; }
     sqAdd(u.v,sqVetor(c,f));
@@ -1352,6 +1377,8 @@ function sqUnidades(nivel,f){
   return [...out.values()];
 }
 const sqRoe=(l,pl,m)=>pl>0&&l/pl>-1?Math.pow(1+l/pl,12/m)-1:null;
+function sqFocoK(){ const M=D&&D.meta; return ST.foco!=null&&M&&M.grupos[ST.foco]?M.grupos[ST.foco][0]:null; }
+const sqEhFoco=(u,nivel)=>{ const fk=sqFocoK(); return !!fk&&(nivel==='grupo'?u.k===fk:u.g===fk); };
 function sqFiltroNome(list){ const q=S.sq.q.trim().toLowerCase(); return q?list.filter(u=>(u.n+' '+u.sub).toLowerCase().includes(q)):list; }
 function sqTh(lab,k,cur,dir,attr,tip){ return `<th class="${k===cur?'sorted':''}" data-${attr}="${k}">${lab}${k===cur?(dir<0?' ▾':' ▴'):''}${tip?' '+sqInfo(tip):''}</th>`; }
 
@@ -1395,7 +1422,7 @@ function sqVLucro(){
   // posição sempre pelo lucro
   const porLucro=[...list].sort((a,b)=>b.l-a.l); const pos=new Map(porLucro.map((u,i)=>[u.k,i+1]));
   const top=q.top==='Todos'?Infinity:+q.top;
-  let show=list.filter(u=>pos.get(u.k)<=top); show=sqFiltroNome(show);
+  let show=list.filter(u=>pos.get(u.k)<=top||(!q.q.trim()&&sqEhFoco(u,q.nivel))); show=sqFiltroNome(show);
   const T=porLucro.slice(0,top===Infinity?porLucro.length:top).reduce((a,u)=>({l:a.l+u.l,l0:a.l0+u.l0,pg:a.pg+u.pg,pgr:a.pgr+u.pgr,pl:a.pl+u.pl}),{l:0,l0:0,pg:0,pgr:0,pl:0});
   const per=`${sqMes(D.balanco_ate)} YTD`;
   const th=(lab,k,tip)=>sqTh(lab,k,q.ord,q.dir,'sqord',tip);
@@ -1406,7 +1433,7 @@ function sqVLucro(){
     <div class="f" style="grid-column:span 2"><label for="sq-q">Procurar</label><input class="inp" id="sq-q" data-sq="q" value="${esc(q.q)}" placeholder="ex.: HDI, Tokio, Porto"></div>
    </div>
    <div class="tab-wrap"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Lucro (R$ mil)','l')}${th('vs '+sqMesAno(D.balanco_ate,1),'vl','Variação do lucro acumulado no ano contra o mesmo período do ano anterior.')}${th('% s/ PG+RGP','mg','Lucro ÷ (prêmio ganho + rendas ganhas de previdência), líquido do resseguro cedido, como na coluna da Siscorp. Em quem cede quase todo o risco, essa base fica pequena ou negativa e o percentual sai muito alto ou negativo.')}${th('ROE anualizado','roe','Lucro do ano ÷ patrimônio líquido do último mês, anualizado de forma composta: (1 + lucro/PL) elevado a 12/'+m+', menos 1. É a mesma conta da coluna %PL da Siscorp.')}${th('Prêmio ganho','pg','Prêmio ganho bruto, antes do resseguro.')}${th('PL','pl')}</tr></thead>
-   <tbody>${show.map(u=>`<tr data-sqproj="${esc(q.nivel==='grupo'?u.k:'')}"><td class="l pos-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}${q.nivel==='grupo'&&u.ncias>1?`<div class="co">${u.ncias} empresas</div>`:''}</td>
+   <tbody>${show.map(u=>`<tr class="${sqEhFoco(u,q.nivel)?'foco':''}" data-sqproj="${esc(q.nivel==='grupo'?u.k:'')}"><td class="l pos-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}${q.nivel==='grupo'&&u.ncias>1?`<div class="co">${u.ncias} empresas</div>`:''}</td>
      <td class="hl ${u.l<0?'down':''}">${sqMil(u.l)}</td><td class="${sqCls(u.vl)}">${fP(u.vl,0,true)}</td><td class="${sqCls(u.mg)}">${fP(u.mg,0)}</td><td class="${sqCls(u.roe)}">${fP(u.roe,0)}</td><td>${sqMil(u.pg)}</td><td>${sqMil(u.pl)}</td></tr>`).join('')}
      ${top!==Infinity||!S.sq.q?`<tr class="tot-row"><td></td><td class="l"><b>Total${top!==Infinity?' dos '+top:''}</b></td><td class="hl">${sqMil(T.l)}</td><td class="${sqCls(T.l0?(T.l-T.l0)/Math.abs(T.l0):null)}">${fP(T.l0?(T.l-T.l0)/Math.abs(T.l0):null,0,true)}</td><td>${fP(T.pgr?T.l/T.pgr:null,0)}</td><td>${fP(sqRoe(T.l,T.pl,m),0)}</td><td>${sqMil(T.pg)}</td><td>${sqMil(T.pl)}</td></tr>`:''}
    </tbody></table></div>
@@ -1428,7 +1455,7 @@ function sqVCresc(){
   list.sort((a,b)=>q.csort==='n'?q.cdir*a.n.localeCompare(b.n):q.cdir*((f(a)??-1e18)-(f(b)??-1e18)));
   const porP=[...list].sort((a,b)=>b.p-a.p); const pos=new Map(porP.map((u,i)=>[u.k,i+1]));
   const top=q.ctop==='Todos'?Infinity:+q.ctop;
-  let show=sqFiltroNome(list.filter(u=>pos.get(u.k)<=top));
+  let show=sqFiltroNome(list.filter(u=>pos.get(u.k)<=top||(!q.q.trim()&&sqEhFoco(u,q.cnivel))));
   const th=(lab,k,tip)=>sqTh(lab,k,q.csort,q.cdir,'sqcs',tip);
   const tabCias=`<section class="painel"><div class="painel-h"><h2>Crescimento por ${q.cnivel==='grupo'?'grupo':'empresa'}</h2>
      <div class="seg" role="group" aria-label="Nível">${[['grupo','Grupos'],['empresa','Empresas']].map(([k,l])=>`<button data-sqcniv="${k}" aria-pressed="${q.cnivel===k}">${l}</button>`).join('')}</div></div>
@@ -1440,7 +1467,7 @@ function sqVCresc(){
     </div>
     <p class="nota" style="margin:0;padding:0 16px 8px">${esc(per)}. Prêmio emitido, R$ mil.</p>
     <div class="tab-wrap"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Prêmio','p')}${th('Crescimento','cr')}${th('Participação','sh')}${th('Variação da part.','dsh','Quanto a participação de mercado ganhou ou perdeu, em pontos percentuais, contra o período anterior.')}${th('CAGR 3 anos','c3','Crescimento médio por ano dos últimos 12 meses contra os 12 meses de três anos antes.')}${!q.linha?th('Sinistralidade 12m','sl','Sinistro ocorrido ÷ prêmio ganho nos últimos 12 meses, sem previdência.'):''}</tr></thead>
-    <tbody>${show.map(u=>`<tr data-sqproj="${esc(q.cnivel==='grupo'?u.k:'')}"><td class="l pos-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}</td><td class="hl">${sqMil(u.p)}</td><td class="${sqCls(u.cr)}">${fP(u.cr,1,true)}</td><td>${fP(u.sh,1)}</td><td class="${sqCls(u.dsh)}">${ok(u.dsh)?(u.dsh>0?'+':'')+sqFN(u.dsh*100,2)+' p.p.':'—'}</td><td class="${sqCls(u.c3)}">${fP(u.c3,1,true)}</td>${!q.linha?`<td>${fP(u.sl,0)}</td>`:''}</tr>`).join('')}
+    <tbody>${show.map(u=>`<tr class="${sqEhFoco(u,q.cnivel)?'foco':''}" data-sqproj="${esc(q.cnivel==='grupo'?u.k:'')}"><td class="l pos-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}</td><td class="hl">${sqMil(u.p)}</td><td class="${sqCls(u.cr)}">${fP(u.cr,1,true)}</td><td>${fP(u.sh,1)}</td><td class="${sqCls(u.dsh)}">${ok(u.dsh)?(u.dsh>0?'+':'')+sqFN(u.dsh*100,2)+' p.p.':'—'}</td><td class="${sqCls(u.c3)}">${fP(u.c3,1,true)}</td>${!q.linha?`<td>${fP(u.sl,0)}</td>`:''}</tr>`).join('')}
      <tr class="tot-row"><td></td><td class="l"><b>Mercado</b></td><td class="hl">${sqMil(T[i1])}</td><td class="${sqCls(sqCresc(T[i1],T[i0]))}">${fP(sqCresc(T[i1],T[i0]),1,true)}</td><td>100%</td><td></td><td class="${sqCls(sqCagr(T[2],T[5],3))}">${fP(sqCagr(T[2],T[5],3),1,true)}</td>${!q.linha?'<td></td>':''}</tr>
     </tbody></table></div></section>`;
   return sqChartCresc()+sqTabRamos()+tabCias;
