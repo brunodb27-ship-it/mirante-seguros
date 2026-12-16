@@ -380,6 +380,8 @@ def montar(S, assinatura):
     b_ult = bmeses[-1] if bmeses else None
     mb = int(b_ult[4:]) if b_ult else 12
     b_ant = menos_meses(b_ult, 12) if b_ult else None
+    b_ant2 = menos_meses(b_ult, 24) if b_ult else None
+    ano_b = int(b_ult[:4]) if b_ult else None
 
     def item(m, c, k):
         return bal.get((m, c), {}).get(k, 0.0)
@@ -405,6 +407,10 @@ def montar(S, assinatura):
                 "pgr": mil(sum(item(b_ult, c, k) for k in PGR)), "pgr0": mil(sum(item(b_ant, c, k) for k in PGR)),
                 "rp": mil(item(b_ult, c, "rp")), "rp0": mil(item(b_ant, c, "rp")),
                 "la": {str(a): mil(item(f"{a}12", c, "l")) for a in range(2019, int(b_ult[:4])) if (f"{a}12", c) in bal},
+                # lucro de 12 meses (acumulado no ano + dezembro anterior - mesmo mês do ano anterior)
+                # l12 = 12 meses até o último mês; l120 = os 12 meses anteriores a esses
+                "l12": mil(item(b_ult, c, "l") + item(f"{ano_b - 1}12", c, "l") - item(b_ant, c, "l")),
+                "l120": mil(item(b_ant, c, "l") + item(f"{ano_b - 2}12", c, "l") - item(b_ant2, c, "l")),
             }
         e = {lid: [mil(x) for x in acc] for lid, acc in cia_acc.get(c, {}).items() if any(acc)}
         if e:

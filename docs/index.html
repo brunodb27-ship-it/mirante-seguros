@@ -1236,8 +1236,8 @@ async function vSeguradora(){
     <section class="painel"><div class="painel-h"><h2>Participação de mercado</h2><p>e crescimento do prêmio por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-sh2"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>${SV.visao==='total'?'Mix da carteira':'Peso desta linha na carteira'}</h2><p>parte do prêmio em cada linha, por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-mix2"></canvas></div></div></section>
    </div>
-   ${B&&B.anos&&Object.keys(B.anos).length?`<div class="grade2"><section class="painel"><div class="painel-h"><h2>Lucro e patrimônio</h2><p>balanço do grupo inteiro, por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-anos"></canvas></div></div></section>
-    <section class="painel"><div class="painel-h"><h2>ROE e índice combinado</h2><p>balanço do grupo inteiro, por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-roe"></canvas></div></div></section></div>`:''}
+   ${B&&B.anos&&Object.keys(B.anos).length?`<div class="grade2"><section class="painel"><div class="painel-h"><h2>Lucro e patrimônio</h2><p>balanço do grupo inteiro, por ano${B.ytd&&+D.bal.ate.slice(4)<12?' · '+D.bal.ate.slice(0,4)+' até '+MES[+D.bal.ate.slice(4)-1]:''}</p></div><div class="painel-b"><div class="chart"><canvas id="ch-anos"></canvas></div></div></section>
+    <section class="painel"><div class="painel-h"><h2>ROE e índice combinado</h2><p>balanço do grupo inteiro, por ano${B.ytd&&+D.bal.ate.slice(4)<12?' · ROE de '+D.bal.ate.slice(0,4)+' anualizado':''}</p></div><div class="painel-b"><div class="chart"><canvas id="ch-roe"></canvas></div></div></section></div>`:''}
    <p class="nota" style="margin-bottom:26px">${parcial?`${ultA.slice(0,4)} vai só até ${rotMes(ultA)}. `:''}Empresas do grupo: ${esc(cias.join(', '))}.</p>`;
   // gráficos
   const X=S[SV.visao]||S.total, lab=A.map(i=>rotA[i]), foc=css('--focus');
@@ -1264,11 +1264,18 @@ async function vSeguradora(){
   else dsMix=[{label:nomeLinha(SV.visao),data:A.map(i=>rz(S[SV.visao].g[i][0],S.total.g[i][0])),backgroundColor:foc,borderRadius:5}];
   const o4=optsBase(v=>fP(v,0)); o4.scales.x.stacked=true; o4.scales.y.stacked=true; o4.scales.y.max=SV.visao==='total'?1:undefined;
   D.charts.mix2=new Chart($('#ch-mix2'),{type:'bar',data:{labels:lab,datasets:dsMix},options:o4});
-  if($('#ch-anos')){ const ab=Object.keys(B.anos).sort();
-    D.charts.anos=new Chart($('#ch-anos'),{type:'bar',data:{labels:ab,datasets:[{label:'Lucro líquido',data:ab.map(a=>B.anos[a].lucro),backgroundColor:foc,borderRadius:6},{label:'Patrimônio líquido',data:ab.map(a=>B.anos[a].pl),backgroundColor:css('--r5'),borderRadius:6}]},options:optsBase(fV)});
+  if($('#ch-anos')){
+    // anos fechados + o ano corrente acumulado até o último balanço (parcial, em tom mais claro)
+    const bAte=D.bal.ate, bMes=+bAte.slice(4), bAno=bAte.slice(0,4);
+    const anosB=Object.keys(B.anos).sort().map(a=>({rot:a,t:B.anos[a],pl:B.anos[a].pl,anual:1,parc:false}));
+    if(B.ytd&&B.ytd.lucro!=null&&!B.anos[bAno]) anosB.push({rot:bMes<12?`${bAno} (até ${MES[bMes-1]})`:bAno,t:B.ytd,pl:B.pl,anual:12/bMes,parc:bMes<12});
+    const ab=anosB.map(x=>x.rot), clara=c=>anosB.map(x=>x.parc?c+'80':c);
+    const o5=optsBase(fV); o5.plugins.tooltip.callbacks.title=it=>{ const x=anosB[it[0].dataIndex]; return x.parc?`${x.rot.replace(' (até',': janeiro a').replace(')','')}, acumulado no ano`:x.rot; };
+    D.charts.anos=new Chart($('#ch-anos'),{type:'bar',data:{labels:ab,datasets:[{label:'Lucro líquido',data:anosB.map(x=>x.t.lucro),backgroundColor:clara(foc),borderRadius:6},{label:'Patrimônio líquido',data:anosB.map(x=>x.pl),backgroundColor:clara(css('--r5')),borderRadius:6}]},options:o5});
+    const o6=optsBase(v=>fP(v,0)); o6.plugins.tooltip.callbacks.title=it=>{ const x=anosB[it[0].dataIndex]; return x.parc?`${x.rot}, ROE anualizado`:x.rot; };
     D.charts.roe=new Chart($('#ch-roe'),{type:'line',data:{labels:ab,datasets:[
-      {label:'ROE',data:ab.map(a=>B.anos[a].pl>0?B.anos[a].lucro/B.anos[a].pl:null),borderColor:foc,borderWidth:3,pointRadius:3,tension:.25},
-      {label:'Índice combinado',data:ab.map(a=>icDe(B.anos[a])),borderColor:css('--brand'),borderWidth:3,pointRadius:3,tension:.25}]},options:optsBase(v=>fP(v,0))}); }
+      {label:'ROE',data:anosB.map(x=>x.pl>0&&x.t.lucro!=null?x.t.lucro*x.anual/x.pl:null),borderColor:foc,borderWidth:3,pointRadius:3,tension:.25,segment:{borderDash:c=>anosB[c.p1DataIndex].parc?[5,4]:undefined}},
+      {label:'Índice combinado',data:anosB.map(x=>icDe(x.t)),borderColor:css('--brand'),borderWidth:3,pointRadius:3,tension:.25,segment:{borderDash:c=>anosB[c.p1DataIndex].parc?[5,4]:undefined}}]},options:o6}); }
 }
 document.addEventListener('click',e=>{ const v=e.target.closest('[data-visao]'); if(v){ SV.visao=v.dataset.visao; const y=scrollY; vSeguradora().then(()=>window.scrollTo({top:y})); } });
 
@@ -1348,6 +1355,7 @@ const SQ_V=2+6;
 const sqZ=()=>new Array(SQ_V).fill(0);
 const sqAdd=(a,b)=>{ if(b) for(let i=0;i<SQ_V;i++) a[i]+=b[i]||0; return a; };
 const sqMes=ym=>ym?MES[+ym.slice(4)-1]+'/'+ym.slice(2,4):'';
+const sqMenos=(ym,k)=>{ const t=+ym.slice(0,4)*12+(+ym.slice(4)-1)-k; return `${Math.floor(t/12)}${String(t%12+1).padStart(2,'0')}`; };
 const sqMesAno=(ym,k=0)=>ym?MES[+ym.slice(4)-1]+'/'+String(+ym.slice(0,4)-k).slice(2):'';
 const sqCresc=(a,b)=>ok(a)&&ok(b)&&b>0?a/b-1:null;
 const sqCagr=(a,b,n)=>ok(a)&&ok(b)&&a>0&&b>0?Math.pow(a/b,1/n)-1:null;
@@ -1368,9 +1376,9 @@ function sqUnidades(nivel,f){
     const k=nivel==='grupo'?c.g:c.c;
     let u=out.get(k);
     if(!u){ u={k,n:nivel==='grupo'?(D.gnome[c.g]||c.n):c.n,sub:nivel==='grupo'?'':(D.gnome[c.g]&&c.g.startsWith('g:')?D.gnome[c.g]:''),
-      g:c.g,temB:false,l:0,l0:0,pg:0,pg0:0,pgr:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
+      g:c.g,temB:false,l:0,l0:0,l12:0,l120:0,tem12:false,pg:0,pg0:0,pgr:0,pe:0,pl:0,v:sqZ(),gan:0,sin:0,ncias:0}; out.set(k,u); }
     u.ncias++;
-    if(c.b){ u.temB=true; u.l+=c.b.l; u.l0+=c.b.l0; u.pg+=c.b.pg; u.pg0+=c.b.pg0; u.pgr+=(c.b.pgr!=null?c.b.pgr:c.b.pg); u.pe+=c.b.pe; u.pl+=c.b.pl; }
+    if(c.b){ u.temB=true; u.l+=c.b.l; u.l0+=c.b.l0; if(c.b.l12!=null){ u.tem12=true; u.l12+=c.b.l12; u.l120+=c.b.l120; } u.pg+=c.b.pg; u.pg0+=c.b.pg0; u.pgr+=(c.b.pgr!=null?c.b.pgr:c.b.pg); u.pe+=c.b.pe; u.pl+=c.b.pl; }
     sqAdd(u.v,sqVetor(c,f));
     if(c.s){ u.gan+=c.s[0]; u.sin+=c.s[1]; }
   }
@@ -1415,15 +1423,18 @@ function sqIpca12(ym){
 function sqVLucro(){
   const D=S.seg, q=S.sq, m=D.mb;
   let list=sqUnidades(q.nivel,'').filter(u=>u.temB);
-  list.forEach(u=>{ u.roe=sqRoe(u.l,u.pl,m); u.mg=u.pgr?u.l/u.pgr:null; u.vl=u.l0?(u.l-u.l0)/Math.abs(u.l0):null; });
-  const val={l:u=>u.l,vl:u=>u.vl,mg:u=>u.mg,roe:u=>u.roe,pg:u=>u.pg,pl:u=>u.pl,n:u=>u.n};
+  list.forEach(u=>{ u.roe=sqRoe(u.l,u.pl,m); u.mg=u.pgr?u.l/u.pgr:null; u.vl=u.l0?(u.l-u.l0)/Math.abs(u.l0):null; u.v12=u.tem12&&u.l120?(u.l12-u.l120)/Math.abs(u.l120):null; });
+  const val={l:u=>u.l,vl:u=>u.vl,v12:u=>u.v12,mg:u=>u.mg,roe:u=>u.roe,pg:u=>u.pg,pl:u=>u.pl,n:u=>u.n};
   const f=val[q.ord]||val.l;
   list.sort((a,b)=>q.ord==='n'?q.dir*a.n.localeCompare(b.n):q.dir*((f(a)??-1e18)-(f(b)??-1e18)));
   // posição sempre pelo lucro
   const porLucro=[...list].sort((a,b)=>b.l-a.l); const pos=new Map(porLucro.map((u,i)=>[u.k,i+1]));
   const top=q.top==='Todos'?Infinity:+q.top;
   let show=list.filter(u=>pos.get(u.k)<=top||(!q.q.trim()&&sqEhFoco(u,q.nivel))); show=sqFiltroNome(show);
-  const T=porLucro.slice(0,top===Infinity?porLucro.length:top).reduce((a,u)=>({l:a.l+u.l,l0:a.l0+u.l0,pg:a.pg+u.pg,pgr:a.pgr+u.pgr,pl:a.pl+u.pl}),{l:0,l0:0,pg:0,pgr:0,pl:0});
+  const T=porLucro.slice(0,top===Infinity?porLucro.length:top).reduce((a,u)=>({l:a.l+u.l,l0:a.l0+u.l0,l12:a.l12+u.l12,l120:a.l120+u.l120,t12:a.t12||u.tem12,pg:a.pg+u.pg,pgr:a.pgr+u.pgr,pl:a.pl+u.pl}),{l:0,l0:0,l12:0,l120:0,t12:false,pg:0,pgr:0,pl:0});
+  const T12=T.t12&&T.l120?(T.l12-T.l120)/Math.abs(T.l120):null;
+  // janelas de 12 meses: até o último balanço contra os 12 meses anteriores
+  const ba=D.balanco_ate, j12=`${sqMesAno(sqMenos(ba,11))}–${sqMesAno(ba)}`, j120=`${sqMesAno(sqMenos(ba,23))}–${sqMesAno(sqMenos(ba,12))}`;
   const per=`${sqMes(D.balanco_ate)} YTD`;
   const th=(lab,k,tip)=>sqTh(lab,k,q.ord,q.dir,'sqord',tip);
   return `<section class="painel"><div class="painel-h"><h2>Lucro líquido ${per}</h2>
@@ -1432,10 +1443,10 @@ function sqVLucro(){
     <div class="f"><label for="sq-top">Mostrar</label><select class="inp" id="sq-top" data-sq="top">${['20','50','100','Todos'].map(x=>`<option ${x===q.top?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="f" style="grid-column:span 2"><label for="sq-q">Procurar</label><input class="inp" id="sq-q" data-sq="q" value="${esc(q.q)}" placeholder="ex.: HDI, Tokio, Porto"></div>
    </div>
-   <div class="tab-wrap"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Lucro (R$ mil)','l')}${th('vs '+sqMesAno(D.balanco_ate,1),'vl','Variação do lucro acumulado no ano contra o mesmo período do ano anterior.')}${th('% s/ PG+RGP','mg','Lucro ÷ (prêmio ganho + rendas ganhas de previdência), líquido do resseguro cedido, como na coluna da Siscorp. Em quem cede quase todo o risco, essa base fica pequena ou negativa e o percentual sai muito alto ou negativo.')}${th('ROE anualizado','roe','Lucro do ano ÷ patrimônio líquido do último mês, anualizado de forma composta: (1 + lucro/PL) elevado a 12/'+m+', menos 1. É a mesma conta da coluna %PL da Siscorp.')}${th('Prêmio ganho','pg','Prêmio ganho bruto, antes do resseguro.')}${th('PL','pl')}</tr></thead>
+   <div class="tab-wrap"><table><thead><tr><th class="l">#</th>${th('Nome','n')}${th('Lucro (R$ mil)','l')}${th('vs '+sqMesAno(D.balanco_ate,1),'vl','Variação do lucro acumulado no ano contra o mesmo período do ano anterior.')}${th(`12 meses<div class="co" style="text-transform:none;letter-spacing:0;font-weight:400">${j12}<br>vs ${j120}</div>`,'v12',`Variação do lucro dos últimos 12 meses (${j12}) contra os 12 meses anteriores (${j120}). Tira o efeito de sazonalidade do começo do ano e usa sempre um ano inteiro de cada lado.`)}${th('% s/ PG+RGP','mg','Lucro ÷ (prêmio ganho + rendas ganhas de previdência), líquido do resseguro cedido, como na coluna da Siscorp. Em quem cede quase todo o risco, essa base fica pequena ou negativa e o percentual sai muito alto ou negativo.')}${th('ROE anualizado','roe','Lucro do ano ÷ patrimônio líquido do último mês, anualizado de forma composta: (1 + lucro/PL) elevado a 12/'+m+', menos 1. É a mesma conta da coluna %PL da Siscorp.')}${th('Prêmio ganho','pg','Prêmio ganho bruto, antes do resseguro.')}${th('PL','pl')}</tr></thead>
    <tbody>${show.map(u=>`<tr class="${sqEhFoco(u,q.nivel)?'foco':''}" data-sqproj="${esc(q.nivel==='grupo'?u.k:'')}"><td class="l pos-n">${pos.get(u.k)}</td><td class="l"><b>${esc(u.n)}</b>${u.sub?`<div class="co">${esc(u.sub)}</div>`:''}${q.nivel==='grupo'&&u.ncias>1?`<div class="co">${u.ncias} empresas</div>`:''}</td>
-     <td class="hl ${u.l<0?'down':''}">${sqMil(u.l)}</td><td class="${sqCls(u.vl)}">${fP(u.vl,0,true)}</td><td class="${sqCls(u.mg)}">${fP(u.mg,0)}</td><td class="${sqCls(u.roe)}">${fP(u.roe,0)}</td><td>${sqMil(u.pg)}</td><td>${sqMil(u.pl)}</td></tr>`).join('')}
-     ${top!==Infinity||!S.sq.q?`<tr class="tot-row"><td></td><td class="l"><b>Total${top!==Infinity?' dos '+top:''}</b></td><td class="hl">${sqMil(T.l)}</td><td class="${sqCls(T.l0?(T.l-T.l0)/Math.abs(T.l0):null)}">${fP(T.l0?(T.l-T.l0)/Math.abs(T.l0):null,0,true)}</td><td>${fP(T.pgr?T.l/T.pgr:null,0)}</td><td>${fP(sqRoe(T.l,T.pl,m),0)}</td><td>${sqMil(T.pg)}</td><td>${sqMil(T.pl)}</td></tr>`:''}
+     <td class="hl ${u.l<0?'down':''}">${sqMil(u.l)}</td><td class="${sqCls(u.vl)}">${fP(u.vl,0,true)}</td><td class="${sqCls(u.v12)}">${fP(u.v12,0,true)}</td><td class="${sqCls(u.mg)}">${fP(u.mg,0)}</td><td class="${sqCls(u.roe)}">${fP(u.roe,0)}</td><td>${sqMil(u.pg)}</td><td>${sqMil(u.pl)}</td></tr>`).join('')}
+     ${top!==Infinity||!S.sq.q?`<tr class="tot-row"><td></td><td class="l"><b>Total${top!==Infinity?' dos '+top:''}</b></td><td class="hl">${sqMil(T.l)}</td><td class="${sqCls(T.l0?(T.l-T.l0)/Math.abs(T.l0):null)}">${fP(T.l0?(T.l-T.l0)/Math.abs(T.l0):null,0,true)}</td><td class="${sqCls(T12)}">${fP(T12,0,true)}</td><td>${fP(T.pgr?T.l/T.pgr:null,0)}</td><td>${fP(sqRoe(T.l,T.pl,m),0)}</td><td>${sqMil(T.pg)}</td><td>${sqMil(T.pl)}</td></tr>`:''}
    </tbody></table></div>
    <p class="nota" style="padding:0 16px 14px">Lucro líquido é a conta 518 do balanço que cada empresa entrega à SUSEP, acumulada no ano; nas empresas que conferimos ele bate com o ranking da Siscorp. Os grupos seguem a lista de grupos econômicos da própria SUSEP, que nem sempre junta as empresas do mesmo jeito que a Siscorp (Bradesco, Caixa, Itaú, BB e Zurich, por exemplo). Num grupo em que uma seguradora é dona de outra, o lucro da controlada pode aparecer duas vezes (na própria e na equivalência patrimonial da controladora); por isso o total de alguns conglomerados fica acima do publicado. Clique num grupo para ver a projeção dele.</p></section>`;
 }
