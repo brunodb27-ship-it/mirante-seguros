@@ -1,7 +1,7 @@
 # Nomes amigáveis dos grupos econômicos da SUSEP e o termo usado para buscar notícias.
 # Formato: nome como vem da SUSEP | nome que aparece no site | termo de busca de notícias
 # Pode editar à vontade. Grupos que não estão aqui usam o próprio nome da SUSEP.
-Talanx Ag | HDI | HDI Seguros OR Yelum Seguros
+Talanx Ag | Grupo HDI | HDI Seguros OR Yelum Seguros
 Brasil | Banco do Brasil | "BB Seguridade"
 Bbmapfre | BB Seguros (Brasilseg) | Brasilseg OR "BB Seguros" OR "BB Mapfre"
 Bradesco | Bradesco Seguros | "Bradesco Seguros" OR "Bradesco Vida e Previdência"

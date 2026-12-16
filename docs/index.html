@@ -1786,7 +1786,7 @@ $('#tema').addEventListener('click',()=>{ const escuro=document.documentElement.
   try{ D.meta=await getJSON('data/meta.json'); }catch{ $('#app').innerHTML='<div class="vazio">Os dados ainda não foram gerados. Rode a atualização automática na aba Actions do GitHub.</div>'; return; }
   [D.bal,D.not]=await Promise.all([getJSON('data/balanco.json').catch(()=>null),getJSON('data/noticias.json').catch(()=>null)]);
   const M=D.meta;
-  if(ST.foco==null||!M.grupos[ST.foco]){ let h=M.grupos.findIndex(g=>g[0].startsWith('g:')&&/^HDI\b/i.test(g[1])); if(h<0) h=M.grupos.findIndex(g=>/^HDI\b/i.test(g[1])); ST.foco=h>=0?h:null; }
+  if(ST.foco==null||!M.grupos[ST.foco]){ let h=M.grupos.findIndex(g=>g[0].startsWith('g:')&&/^(Grupo )?HDI\b/i.test(g[1])); if(h<0) h=M.grupos.findIndex(g=>/^(Grupo )?HDI\b/i.test(g[1])); ST.foco=h>=0?h:null; }
   if(!M.linhas.find(l=>l.id===ST.linha)&&!(comp(ST.linha)&&(comp(ST.linha).ids||[]).every(i=>M.linhas.find(l=>l.id===i)))) ST.linha='vida';
   if(!['12m','ytd'].includes(ST.per)&&!M.meses.some(m=>m.startsWith(ST.per))) ST.per='12m';
   const opts=[...M.grupos.keys()].sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
