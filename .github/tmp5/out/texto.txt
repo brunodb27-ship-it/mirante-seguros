@@ -13,7 +13,7 @@ R$ 37,54 bi
 12 meses: +10,3% · ritmo do ano abaixo
 PREVIDÊNCIA JAN–OUT/26 i
 R$ 127,99 bi
--2,2% contra jan–out/25
+−2,2% contra jan–out/25
 
 Fonte: SUSEP, Sistema de Estatísticas (SES). Prêmios até out/26, balanços até out/26. Valores em R$ mil. Atualizado em 16/12/2026.
 
@@ -89,46 +89,46 @@ PARTICIPAÇÃO DE MERCADO
 Posição em prêmios: 2ª (era 3ª)
 LUCRO LÍQUIDO JAN–OUT/26
 R$ 1,25 bi
-−10% contra jan–out/25
+−10,1% contra jan–out/25
 12 meses: −11,8% · ritmo do ano acima
 ROE ANUALIZADO
 14,9%
 mediana dos 20 maiores: 24,6%
-10ª maior lucro do mercado · margem 11,8%
+10º maior lucro do mercado · margem 11,8%
 MERCADO
 O mercado emitiu R$ 177,02 bi em prêmios de jan a out/26, +4,5% contra jan–out/25, praticamente só a inflação (IPCA de 12 meses em 4,6%). Em 12 meses, +5,3%.
-O lucro do mercado somou R$ 37,54 bi no ano, +8,4% contra jan–out/25. Em 12 meses, +10,3%. O ROE mediano dos 20 maiores grupos está em 25%.
+O lucro do mercado somou R$ 37,54 bi no ano, +8,4% contra jan–out/25. Em 12 meses, +10,3%. O ROE mediano dos 20 maiores grupos está em 24,6%.
 Linhas que mais crescem no ano: Garantia e riscos financeiros (+19,5%), Prestamista (+13,6%), Outros de pessoas (+11,3%). Encolhem: Outros ramos (−21,7%), Rural (−10,0%), Acidentes pessoais (−3,6%).
 HDI
 HDI é a 2ª maior em prêmios no ano (era a 3ª em jan–out/25), com 7,32% do mercado.
-Os prêmios cresceram +4,0% no ano, abaixo do mercado (+4,5%), e a participação ficou estável. Em 12 meses, +5,3%.
-Lucro de R$ 1,25 bi no ano, −10% contra jan–out/25. Em 12 meses, −12%, então a queda não é efeito de um mês só.
+Os prêmios cresceram 4,0% no ano, abaixo do mercado (+4,5%), e a participação ficou estável. Em 12 meses, +5,3%.
+Lucro de R$ 1,25 bi no ano, −10,1% contra jan–out/25. Em 12 meses, −11,8%, então a queda não é efeito de um mês só.
 ROE anualizado de 14,9%, abaixo da mediana dos 20 maiores grupos (24,6%). Margem sobre PG+RGP de 11,8% (mediana 10,7%).
 67% da carteira está em Automóvel, então o resultado da linha pesa muito no todo.
 Oportunidades e pontos de atenção · HDI
 Oportunidades
 
-Prestamista cresce +13,6% no mercado (R$ 26,37 bi no ano) e HDI tem 0,71% de participação, em queda. Há espaço para crescer.
+Prestamista cresce 13,6% no mercado (R$ 26,37 bi no ano) e HDI tem 0,71% de participação, em queda. Há espaço para crescer.
 
-Garantia e riscos financeiros cresce +19,5% no mercado (R$ 10,35 bi no ano) e HDI tem 0,31% de participação, em queda. Há espaço para crescer.
+Garantia e riscos financeiros cresce 19,5% no mercado (R$ 10,35 bi no ano) e HDI tem 0,31% de participação, em queda. Há espaço para crescer.
 
-Outros de pessoas cresce +11,3% no mercado (R$ 5,93 bi no ano) e HDI tem 1,09% de participação, em queda. Há espaço para crescer.
+Outros de pessoas cresce 11,3% no mercado (R$ 5,93 bi no ano) e HDI tem 1,09% de participação, em queda. Há espaço para crescer.
 
 Pontos de atenção
 
-Automóvel: cresce +2,1% contra +5,5% do mercado e perde 0,54 p.p. de participação. Pesa 67% da carteira.
+Automóvel: cresce 2,1% contra +5,5% do mercado e perde 0,54 p.p. de participação. Pesa 67% da carteira.
 
-Transportes: cresce −9,3% contra −2,1% do mercado e perde 0,63 p.p. de participação. Pesa 3% da carteira.
+Transportes: cai 9,3% contra −2,1% do mercado e perde 0,63 p.p. de participação. Pesa 3% da carteira.
 
-Responsabilidades: cresce −12,2% contra −0,8% do mercado e perde 0,84 p.p. de participação. Pesa 2% da carteira.
+Responsabilidades: cai 12,2% contra −0,8% do mercado e perde 0,84 p.p. de participação. Pesa 2% da carteira.
 
 Onde está ganhando
 
-Patrimonial: cresce +16,7% contra +4,2% do mercado e ganha 0,93 p.p. de participação.
+Patrimonial: cresce 16,7% contra +4,2% do mercado e ganha 0,93 p.p. de participação.
 
-Rural: cresce +3,9% contra −10,0% do mercado e ganha 0,23 p.p. de participação.
+Rural: cresce 3,9% contra −10,0% do mercado e ganha 0,23 p.p. de participação.
 
-Acidentes pessoais: cresce +11,2% contra −3,6% do mercado e ganha 0,27 p.p. de participação.
+Acidentes pessoais: cresce 11,2% contra −3,6% do mercado e ganha 0,27 p.p. de participação.
 
 CARTEIRA POR LINHA DE NEGÓCIO · JAN–OUT/26
 LINHA	PRÊMIO	PESO NA CARTEIRA	PARTICIPAÇÃO	VARIAÇÃO DA PART.	CRESCIMENTO	CRESCIMENTO DO MERCADO
@@ -166,6 +166,6 @@ Caixa Seguridade	−0,29 p.p.	−5,0%	2,95%
 Zurich Santander Vida	−0,21 p.p.	−3,7%	2,41%
 AXA	−0,14 p.p.	−8,4%	1,01%
 
-Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–out/26/26 contra jan–out/25). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até out/26; o ROE é anualizado.
+Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–out/26 contra jan–out/25). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até out/26; o ROE é anualizado.
 
 ERROS:[]
