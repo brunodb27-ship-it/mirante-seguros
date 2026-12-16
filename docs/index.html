@@ -1425,7 +1425,7 @@ function vSeguros(){
   const kpis=`<div class="kpis">
     <div class="kpi"><span class="k">Prêmios ${ytdLab} ${sqInfo('Prêmio emitido de seguros no ano até o último mês divulgado pela SUSEP, sem previdência (VGBL e afins) e sem DPVAT. O número principal compara com o mesmo período do ano anterior; a linha de baixo mostra a tendência de 12 meses contra os 12 meses anteriores.')}</span><span class="v">${sqRS(v[1])}</span><span class="d ${sqCls(pYtd)}">${fP(pYtd,1,true)} contra ${sqAnoComp(D.ses_ate)}</span>${sqTendHTML(pYtd,p12,ok(ipca)?' · IPCA '+fP(ipca,1):'')}</div>
     <div class="kpi"><span class="k">Lucro líquido ${ytdLabB(D)} ${sqInfo('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba, contra o mesmo período do ano anterior. A linha de baixo compara os últimos 12 meses com os 12 anteriores.')}</span><span class="v">${sqRS(lucro)}</span><span class="d ${sqCls(lYtd)}">${fP(lYtd,1,true)} contra ${sqAnoComp(D.balanco_ate)}</span>${sqTendHTML(lYtd,l12)}</div>
-    <div class="kpi"><span class="k">Previdência ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${fP(sqCresc(pv[1],pv[0]),1,true)} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
+    <div class="kpi"><span class="k">Previdência ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${sqPct(sqCresc(pv[1],pv[0]))} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
   </div>`;
   const seg=`<div class="seg" role="group" aria-label="Visão">${[['resumo','Resumo'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
   const head=`<section class="painel"><div class="painel-h"><h2>Lucro, crescimento e projeções</h2>${seg}</div><div class="painel-b">${kpis}
@@ -1447,7 +1447,8 @@ const sqPct=(v,d=1,s=true)=>fP(v,d,s).replace('-','−');
 function sqRitmo(ytd,t12){ if(!ok(ytd)||!ok(t12)) return ''; const d=ytd-t12; return Math.abs(d)<0.01?'ritmo do ano em linha':d>0?'ritmo do ano acima':'ritmo do ano abaixo'; }
 function sqTendHTML(ytd,t12,extra=''){ if(!ok(t12)) return extra?`<span class="t">${extra.replace(/^ · /,'')}</span>`:''; const r=sqRitmo(ytd,t12);
   return `<span class="t" title="Tendência: últimos 12 meses contra os 12 meses anteriores">12 meses: <b class="${sqCls(t12)}">${sqPct(t12)}</b>${extra}${r?' · '+r:''}</span>`; }
-const sqOrd=n=>n+'ª';
+const sqOrd=n=>n+'ª', sqOrdM=n=>n+'º';
+const sqVar=v=>ok(v)?(v>=0?'cresce '+fP(v,1):'cai '+fP(-v,1)):'—';
 function sqVResumo(){
   const D=S.seg, q=S.sq, m=D.mb, ano=D.ses_ate.slice(0,4), anoB=D.balanco_ate.slice(0,4);
   const U=sqUnidades('grupo','');
@@ -1482,19 +1483,19 @@ function sqVResumo(){
   const real=ok(ipca)&&ok(mcr)?(Math.abs(mcr-ipca)<0.01?`praticamente só a inflação (IPCA de 12 meses em ${fP(ipca,1)})`:mcr>ipca?`acima da inflação (IPCA de 12 meses em ${fP(ipca,1)})`:`abaixo da inflação (IPCA de 12 meses em ${fP(ipca,1)}), ou seja, encolheu em termos reais`):'';
   const dm=[
     `O mercado emitiu <b>${sqRS(T[1])}</b> em prêmios de jan a ${sqMes(D.ses_ate)}, <b class="${sqCls(mcr)}">${sqPct(mcr)}</b> contra ${comp}${real?', '+real:''}. Em 12 meses, ${sqPct(m12)}.`,
-    `O lucro do mercado somou <b>${sqRS(Lm)}</b> no ano, <b class="${sqCls(Lm0?(Lm-Lm0)/Math.abs(Lm0):null)}">${sqPct(Lm0?(Lm-Lm0)/Math.abs(Lm0):null)}</b> contra ${compB}. Em 12 meses, ${sqPct(Lm120?(Lm12-Lm120)/Math.abs(Lm120):null)}${ok(roeMed)?`. O ROE mediano dos 20 maiores grupos está em ${fP(roeMed,0)}`:''}.`,
+    `O lucro do mercado somou <b>${sqRS(Lm)}</b> no ano, <b class="${sqCls(Lm0?(Lm-Lm0)/Math.abs(Lm0):null)}">${sqPct(Lm0?(Lm-Lm0)/Math.abs(Lm0):null)}</b> contra ${compB}. Em 12 meses, ${sqPct(Lm120?(Lm12-Lm120)/Math.abs(Lm120):null)}${ok(roeMed)?`. O ROE mediano dos 20 maiores grupos está em ${fP(roeMed,1)}`:''}.`,
     sobe.length?`Linhas que mais crescem no ano: ${lst(sobe)}.${desce.length?' Encolhem: '+lst(desce)+'.':''}`:''
   ].filter(Boolean);
   // destaques da seguradora
   const N=esc(a.n), crTxt=ok(cr)&&ok(mcr)?(Math.abs(cr-mcr)<0.005?'em linha com o mercado':cr>mcr?`acima do mercado (${sqPct(mcr)})`:`abaixo do mercado (${sqPct(mcr)})`):'';
   const peso=[...linhas].sort((x,y)=>y.peso-x.peso)[0];
   const lucroTxt=!a.temB?'Sem balanço na SUSEP para calcular o lucro.':(()=>{
-    let t=`Lucro de <b>${sqRS(a.l)}</b> no ano, <b class="${sqCls(vl)}">${sqPct(vl,0)}</b> contra ${compB}`;
-    if(ok(v12)) t+=`. Em 12 meses, ${sqPct(v12,0)}`+(ok(vl)&&vl<0&&v12<0?', então a queda não é efeito de um mês só':ok(vl)&&vl>0&&v12>0?', então a alta se sustenta':ok(vl)?', então o ano está diferente da tendência':'');
+    let t=`Lucro de <b>${sqRS(a.l)}</b> no ano, <b class="${sqCls(vl)}">${sqPct(vl)}</b> contra ${compB}`;
+    if(ok(v12)) t+=`. Em 12 meses, ${sqPct(v12)}`+(ok(vl)&&vl<0&&v12<0?', então a queda não é efeito de um mês só':ok(vl)&&vl>0&&v12>0?', então a alta se sustenta':ok(vl)?', então o ano está diferente da tendência':'');
     return t+'.'; })();
   const ds=[
     `${N} é a <b>${sqOrd(pos)} maior</b> em prêmios no ano${pos0&&pos0!==pos?` (era a ${sqOrd(pos0)} em ${comp})`:''}, com <b>${fP(sh,2)}</b> do mercado.`,
-    ok(cr)?`Os prêmios cresceram <b class="${sqCls(cr)}">${sqPct(cr)}</b> no ano, ${crTxt}${ok(dpp)?`, e a participação ${dpp>=0.0005?'subiu':dpp<=-0.0005?'caiu':'ficou estável'}${Math.abs(dpp)>=0.0005?' '+sqPP(Math.abs(dpp)).replace('+',''):''}`:''}. Em 12 meses, ${sqPct(c12)}.`:'',
+    ok(cr)?`Os prêmios ${cr>=0?'cresceram':'caíram'} <b class="${sqCls(cr)}">${fP(Math.abs(cr),1)}</b> no ano, ${crTxt}${ok(dpp)?`, e a participação ${dpp>=0.0005?'subiu':dpp<=-0.0005?'caiu':'ficou estável'}${Math.abs(dpp)>=0.0005?' '+sqPP(Math.abs(dpp)).replace('+',''):''}`:''}. Em 12 meses, ${sqPct(c12)}.`:'',
     lucroTxt,
     ok(roe)?`ROE anualizado de <b>${fP(roe,1)}</b>${ok(roeMed)?`, ${roe>=roeMed?'acima':'abaixo'} da mediana dos 20 maiores grupos (${fP(roeMed,1)})`:''}${ok(mg)?`. Margem sobre PG+RGP de ${fP(mg,1)}${ok(mgMed)?` (mediana ${fP(mgMed,1)})`:''}`:''}.`:'',
     peso&&peso.peso>=0.4?`${fP(peso.peso,0)} da carteira está em ${esc(peso.n)}, então o resultado da linha pesa muito no todo.`:''
@@ -1503,11 +1504,11 @@ function sqVResumo(){
   const rel=linhas.filter(x=>x.m>=5e5&&ok(x.mcr));
   const shTot=sh;
   const ops=rel.filter(x=>x.mcr>=(mcr||0)+0.03&&(x.sh<shTot*0.5||(ok(x.dpp)&&x.dpp<0))).sort((x,y)=>y.m*y.mcr-x.m*x.mcr).slice(0,3)
-    .map(x=>`<b>${esc(x.n)}</b> cresce ${sqPct(x.mcr)} no mercado (${sqRS(x.m)} no ano) e ${N} tem ${fP(x.sh,2)} de participação${ok(x.dpp)&&x.dpp<0?', em queda':''}. Há espaço para crescer.`);
+    .map(x=>`<b>${esc(x.n)}</b> cresce ${fP(x.mcr,1)} no mercado (${sqRS(x.m)} no ano) e ${N} tem ${fP(x.sh,2)} de participação${ok(x.dpp)&&x.dpp<0?', em queda':''}. Há espaço para crescer.`);
   const ats=rel.filter(x=>x.peso>=0.015&&ok(x.dpp)&&x.dpp<=-0.003).sort((x,y)=>y.peso-x.peso).slice(0,3)
-    .map(x=>`<b>${esc(x.n)}</b>: cresce ${sqPct(x.cr)} contra ${sqPct(x.mcr)} do mercado e perde ${sqPP(-x.dpp).replace('+','')} de participação. Pesa ${fP(x.peso,0)} da carteira.`);
+    .map(x=>`<b>${esc(x.n)}</b>: ${sqVar(x.cr)} contra ${sqPct(x.mcr)} do mercado e perde ${sqPP(-x.dpp).replace('+','')} de participação. Pesa ${fP(x.peso,0)} da carteira.`);
   const fos=rel.filter(x=>x.peso>=0.01&&ok(x.dpp)&&x.dpp>=0.002).sort((x,y)=>y.peso-x.peso).slice(0,3)
-    .map(x=>`<b>${esc(x.n)}</b>: cresce ${sqPct(x.cr)} contra ${sqPct(x.mcr)} do mercado e ganha ${sqPP(x.dpp).replace('+','')} de participação.`);
+    .map(x=>`<b>${esc(x.n)}</b>: ${sqVar(x.cr)} contra ${sqPct(x.mcr)} do mercado e ganha ${sqPP(x.dpp).replace('+','')} de participação.`);
   const card=(cls,tit,xs,vazio)=>`<div class="rx-op ${cls}"><h4><i></i>${tit}</h4>${xs.length?xs.map(t=>`<p>${t}</p>`).join(''):`<p class="nota">${vazio}</p>`}</div>`;
   // quem ganha e perde participação (30 maiores)
   const t30=porP.slice(0,30).map(u=>({u,d:T[0]?u.v[1]/T[1]-u.v[0]/T[0]:null,c:sqCresc(u.v[1],u.v[0])})).filter(x=>ok(x.d));
@@ -1521,8 +1522,8 @@ function sqVResumo(){
     <div class="kpis">
      ${kp(`Prêmios jan–${sqMes(D.ses_ate)}`,sqRS(a.v[1]),`${sqPct(cr)} contra ${comp} · mercado ${sqPct(mcr)}`,sqTendHTML(cr,c12),sqCls(cr))}
      ${kp('Participação de mercado',fP(sh,2),`${sqPP(dpp)} contra ${comp}`,`<span class="t">Posição em prêmios: <b>${sqOrd(pos)}</b>${pos0&&pos0!==pos?` (era ${sqOrd(pos0)})`:''}</span>`,sqCls(dpp))}
-     ${kp(`Lucro líquido jan–${sqMes(D.balanco_ate)}`,a.temB?sqRS(a.l):'—',a.temB?`${sqPct(vl,0)} contra ${compB}`:'sem balanço',a.temB?sqTendHTML(vl,v12):'',sqCls(vl))}
-     ${kp('ROE anualizado',fP(roe,1),ok(roeMed)?`mediana dos 20 maiores: ${fP(roeMed,1)}`:'',a.temB&&posL.get(a.k)?`<span class="t">${sqOrd(posL.get(a.k))} maior lucro do mercado${ok(mg)?` · margem ${fP(mg,1)}`:''}</span>`:'',ok(roe)&&ok(roeMed)?(roe>=roeMed?'pos':'neg'):'')}
+     ${kp(`Lucro líquido jan–${sqMes(D.balanco_ate)}`,a.temB?sqRS(a.l):'—',a.temB?`${sqPct(vl)} contra ${compB}`:'sem balanço',a.temB?sqTendHTML(vl,v12):'',sqCls(vl))}
+     ${kp('ROE anualizado',fP(roe,1),ok(roeMed)?`mediana dos 20 maiores: ${fP(roeMed,1)}`:'',a.temB&&posL.get(a.k)?`<span class="t">${sqOrdM(posL.get(a.k))} maior lucro do mercado${ok(mg)?` · margem ${fP(mg,1)}`:''}</span>`:'',ok(roe)&&ok(roeMed)?(roe>=roeMed?'pos':'neg'):'')}
     </div>
     <div class="rx-cols" style="margin-top:14px">
      <div><div class="rx-h3">Mercado</div><ul class="rx-list">${dm.map(t=>`<li>${t}</li>`).join('')}</ul></div>
@@ -1538,7 +1539,7 @@ function sqVResumo(){
    </div></section>
    <section class="painel"><div class="painel-h"><h2>Quem ganha e perde participação</h2><p class="nota" style="margin:0">entre os 30 maiores grupos · jan–${sqMes(D.ses_ate)} contra ${comp}</p></div><div class="painel-b">
     <div class="rx-cols">${tabGP(gan,'Ganham')}${tabGP(per,'Perdem')}</div>
-    <p class="nota" style="margin:12px 0 0">Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–${sqMes(D.ses_ate)}/${ano.slice(2)} contra ${comp}). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até ${sqMes(D.balanco_ate)}; o ROE é anualizado.</p>
+    <p class="nota" style="margin:12px 0 0">Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–${sqMes(D.ses_ate)} contra ${comp}). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até ${sqMes(D.balanco_ate)}; o ROE é anualizado.</p>
    </div></section>`;
 }
 
