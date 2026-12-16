@@ -2,7 +2,7 @@
 import os, io, json, urllib.request, urllib.parse
 from PIL import Image
 UA={"User-Agent":"Mozilla/5.0"}
-os.makedirs('docs/logos/_novos3',exist_ok=True); rel={}
+os.makedirs('docs/logos/_novos4',exist_ok=True); rel={}
 for ln in open('.github/tmp/cands3.txt'):
     p=ln.split()
     if not p: continue
@@ -16,7 +16,7 @@ for ln in open('.github/tmp/cands3.txt'):
                 if best is None or im.size[0]>best[1][0]: best=(b,im.size,pre+d)
             except Exception as e: pass
     if best:
-        Image.open(io.BytesIO(best[0])).convert('RGBA').save(f'docs/logos/_novos3/{cod}.png'); rel[cod]={'site':best[2],'tam':best[1]}
+        Image.open(io.BytesIO(best[0])).convert('RGBA').save(f'docs/logos/_novos4/{cod}.png'); rel[cod]={'site':best[2],'tam':best[1]}
     else: rel[cod]={'falhou':doms}
     print(cod,rel[cod])
-json.dump(rel,open('docs/logos/_novos3/relatorio.json','w'),indent=1)
+json.dump(rel,open('docs/logos/_novos4/relatorio.json','w'),indent=1)
