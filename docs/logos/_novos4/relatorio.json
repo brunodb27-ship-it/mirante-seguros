@@ -1,0 +1,169 @@
+{
+ "c05941": {
+  "site": "https://www.zurich.com.br",
+  "tam": [
+   48,
+   48
+  ]
+ },
+ "c06602": {
+  "site": "https://www.ms-ins.com",
+  "tam": [
+   192,
+   192
+  ]
+ },
+ "g01192": {
+  "falhou": [
+   "bancoalfa.com.br",
+   "alfaseguradora.com.br"
+  ]
+ },
+ "c04880": {
+  "falhou": [
+   "guardianseguros.com.br",
+   "guardianseguradora.com"
+  ]
+ },
+ "c04570": {
+  "falhou": [
+   "izaseguradora.com.br",
+   "iza.app",
+   "iza.com.br"
+  ]
+ },
+ "g01121": {
+  "site": "https://www.mbmseguros.com.br",
+  "tam": [
+   50,
+   38
+  ]
+ },
+ "c02275": {
+  "site": "https://www.almseguros.com.br",
+  "tam": [
+   99,
+   48
+  ]
+ },
+ "c06335": {
+  "falhou": [
+   "sbce.com.br",
+   "sbce.gov.br"
+  ]
+ },
+ "c05045": {
+  "site": "https://www.alianca.com.br",
+  "tam": [
+   256,
+   256
+  ]
+ },
+ "c02771": {
+  "falhou": [
+   "sudaseg.com.br"
+  ]
+ },
+ "c02674": {
+  "falhou": [
+   "zenpla.com.br",
+   "zenpla.com"
+  ]
+ },
+ "c02135": {
+  "falhou": [
+   "2pseguros.com.br",
+   "2p.com.br"
+  ]
+ },
+ "c04189": {
+  "falhou": [
+   "poseguros.com.br",
+   "poseguradora.com.br"
+  ]
+ },
+ "c04855": {
+  "falhou": [
+   "nowseguradora.com.br",
+   "nowseguros.com.br"
+  ]
+ },
+ "g00213": {
+  "site": "https://www.generali.it",
+  "tam": [
+   48,
+   48
+  ]
+ },
+ "c02577": {
+  "site": "https://www.cobuccio.com.br",
+  "tam": [
+   16,
+   16
+  ]
+ },
+ "c01261": {
+  "site": "https://www.factafinanceira.com.br",
+  "tam": [
+   16,
+   16
+  ]
+ },
+ "c02119": {
+  "site": "https://www.aruana.com.br",
+  "tam": [
+   192,
+   192
+  ]
+ },
+ "c04375": {
+  "site": "https://www.globoseg.com.br",
+  "tam": [
+   230,
+   231
+  ]
+ },
+ "c02747": {
+  "site": "https://www.galapagoscapital.com",
+  "tam": [
+   192,
+   192
+  ]
+ },
+ "c02879": {
+  "falhou": [
+   "comprev.com.br",
+   "comprevseguros.com.br"
+  ]
+ },
+ "c01937": {
+  "falhou": [
+   "comprev.com.br",
+   "comprevseguros.com.br"
+  ]
+ },
+ "c04111": {
+  "site": "https://www.jns.com.br",
+  "tam": [
+   192,
+   192
+  ]
+ },
+ "c03476": {
+  "site": "https://www.caixaseguradora.com.br",
+  "tam": [
+   192,
+   192
+  ]
+ },
+ "c01091": {
+  "falhou": [
+   "suicaseguradora.com.br"
+  ]
+ },
+ "c03948": {
+  "falhou": [
+   "infiniteseguradora.com.br"
+  ]
+ }
+}
