@@ -1,0 +1,99 @@
+c04383|180|180s.com.br 180seguros.com.br
+c02135|2p|2pseguros.com.br 2p.com.br
+c04120|88i|88i.com.br 88i.io
+g01195|axa|axa.com.br
+c02739|abgf|abgf.gov.br
+g01192|alfa|alfaseguradora.com.br
+c01015|allianz|allianz.com.br
+c05819|allseg|allseg.com.br allsegseguradora.com.br
+c03387|angelus|angelusseguros.com.br angelus.com.br
+c03786|arca|arcaseguradora.com.br arcaseguros.com.br
+c01881|arcesp|arcesp.com.br arcespseguradora.com.br
+c02119|aruana|aruanaseguradora.com.br aruana.com.br aruanaseguros.com.br
+c01601|atenas|atenasseguradora.com.br atenasseguros.com.br
+c02461|austral|australseguradora.com.br austral.com.br australre.com
+c02071|avla|avla.com.br avla.com
+g00078|brasilseg|brasilseg.com.br bb.com.br
+c01546|bp|bpseguradora.com.br bpseguros.com.br
+c04600|bvix|bvix.com.br bvixseguradora.com.br
+g01091|centauro|centauro-on.com.br centauroseguradora.com.br
+c06998|cesce|cescebrasil.com.br cesce.com.br
+c02321|cicllos|cicllos.com.br
+c02577|cobuccio|cobuccioseguros.com.br cobuccio.com.br
+c02879|comprev|comprev.com.br
+c01937|comprev|comprev.com.br
+c02551|conecta|conectaseguradora.com.br conectaseguros.com.br
+c03093|lider|seguradoralider.com.br
+c04715|crefisa|crefisa.com.br
+g01231|caucion|creditoycaucion.com.br atradius.com.br
+c04481|dasseg|dasseg.com.br
+c01619|dayco|daycoval.com.br
+c02534|efeito|efeitoseguradora.com.br efeitoseguros.com.br
+c01554|eq|eqseguros.com.br
+c01261|facta|factaseguradora.com.br facta.com.br
+c03727|fairway|fairwayseguros.com.br fairway.com.br
+c03956|fam|famseguradora.com.br fam.com.br
+c02607|felsen|felsenseguradora.com.br felsen.com.br felsenseguros.com.br
+c02747|galapagos|galapagoscapital.com
+c02968|gazin|gazinseguros.com.br gazin.com.br
+g00213|generali|generali.com.br
+c06793|gente|genteseguradora.com.br genteseguros.com.br
+c04375|globoseg|globoseg.com.br
+c04880|guardian|guardianseguradora.com.br guardianseguros.com.br
+c01481|hdi|hdiseguros.com.br hdi.com.br
+c03301|herval|hervalseguradora.com.br herval.com.br
+c02399|irb|irbre.com
+c03565|irb|irbre.com
+c03221|irb|irbre.com
+c04570|iza|iza.com.br izaseguros.com.br
+c04111|jns|jnsseguradora.com.br jnsseguros.com.br
+c02241|justos|justos.com.br
+c02054|kapam|kapam.com.br kapamseguradora.com.br
+c06173|kev|kevseguros.com.br kev.com.br
+c06921|kev|kevseguros.com.br kev.com.br
+c06360|kyoei|kyoei.com.br kyoeidobrasil.com.br
+c03964|liberty|libertymutualsurety.com.br libertymutual.com
+c01511|liggero|liggero.com.br liggeroseguradora.com.br
+c01988|lti|ltiseguros.com.br lti.com.br
+g01121|mbm|mbmseguradora.com.br mbm.com.br
+c06602|msig|msig.com.br
+c04782|newe|newe.com.br neweseguros.com.br
+c04855|now|nowseguros.com.br
+c01805|oxxy|oxxy.com.br oxxyseguradora.com.br
+c04189|po|poseguradora.com.br
+c03140|previmil|previmil.com.br
+c04367|prudential|prudential.com.br
+c05282|prudential|prudential.com.br
+c03662|qi|qiseguradora.com.br qitech.com.br
+c02275|alm|almseguradora.com.br alm.com.br
+c06335|sbce|sbce.com.br
+c03948|infinite|infiniteseguradora.com.br infiniteseguros.com.br
+c03271|lider|seguradoralider.com.br
+c05045|alianca|aliancadabahia.com.br
+c06751|sura|segurossura.com.br
+c06688|cosesp|cosesp.com.br
+c03603|simple2u|simple2u.com.br
+c03638|sky|skyseguradora.com.br skyseguros.com.br
+c01279|sombrero|sombreroseguros.com.br sombrero.com.br
+c01155|split|splitrisk.com.br
+c04227|stg|stgseguros.com.br stg.com.br
+c02771|sudaseg|sudaseg.com.br
+c04952|suhai|suhaiseguradora.com suhai.com.br suhaiseguradora.com.br
+c01091|suica|suicaseguradora.com.br suica.com.br
+g00019|sulamerica|sulamerica.com.br
+c01864|taamin|taamin.com.br
+g01229|ubf|ubfseguros.com.br ubf.com.br
+c03671|usebens|usebens.com.br
+c02801|uniao|uniaoseguradora.com.br
+c03123|verbin|verbinseguros.com.br verbin.com.br
+c01848|vinci|vincipartners.com vinciprevidencia.com.br
+c06530|assurant|assurant.com.br
+c02267|voce|voceseguradora.com.br voceseguros.com.br
+c02925|volts|voltsseguradora.com.br volts.com.br
+c04031|xp|xpseguros.com.br xpi.com.br
+c03476|xs3|xs3seguros.com.br
+c01431|axa xl|axaxl.com
+c04421|xs2|xs2.com.br xs2vidaeprevidencia.com.br caixavidaeprevidencia.com.br
+c03531|zema|zemaseguros.com.br zema.com.br
+c02674|zenpla|zenpla.com.br zenplaseguros.com.br
+c05941|zurich|zurich.com.br
