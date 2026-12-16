@@ -1,0 +1,19 @@
+name: Logos (rodada única)
+on:
+  push:
+    branches: [resultados-siscorp]
+    paths: [.github/tmp/logos.py, .github/workflows/logos-temp.yml]
+permissions:
+  contents: write
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python .github/tmp/logos.py
+      - run: |
+          git config user.name "robo-mirante"
+          git config user.email "robo-mirante@users.noreply.github.com"
+          git add docs/logos/_novos
+          git diff --cached --quiet || git commit -m "Logos baixados para conferência"
+          git push
