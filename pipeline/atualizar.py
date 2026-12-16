@@ -9,6 +9,8 @@ Uso:  python pipeline/atualizar.py            (tudo)
       python pipeline/atualizar.py --sem-noticias | --so-noticias | --forcar
 """
 import argparse, csv, io, json, os, re, sys, tempfile, time, urllib.request, urllib.parse, zipfile, email.utils
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seguros  # aba Resultados (lucro no formato Siscorp, crescimento e projeções)
 from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -472,6 +474,7 @@ def main():
     if not a.so_noticias:
         if a.zip:
             meta = gravar_ses(processar_ses(a.zip), "local")
+            seguros.gerar(a.zip, "local")
         else:
             ass = assinatura_remota()
             if meta and ass and ass == meta.get("assinatura_ses") and not a.forcar:
@@ -481,6 +484,9 @@ def main():
                     z = os.path.join(tmp, "base.zip")
                     baixar(z)
                     meta = gravar_ses(processar_ses(z), ass)
+                    seguros.gerar(z, ass)
+    if not a.so_noticias:
+        seguros.atualizar_ipca()
     if meta and not a.sem_noticias:
         atualizar_noticias(meta)
 
