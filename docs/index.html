@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EDF1F5; --surface:#FFFFFF; --surface2:#F5F8FB; --ink:#102A43; --ink2:#334E68; --muted:#627D98; --line:#D9E2EC; --line2:#BCCCDC;
+  --bg:#EDF1F5; --topo:#232327; --surface:#FFFFFF; --surface2:#F5F8FB; --ink:#102A43; --ink2:#334E68; --muted:#627D98; --line:#D9E2EC; --line2:#BCCCDC;
   --brand:#1747E5; --brand-soft:rgba(23,71,229,.08); --focus:#F5A300; --focus-ink:#3D2600; --focus-soft:rgba(245,163,0,.14);
   --up:#0E7C55; --down:#C23B32;
   --r1:#1747E5; --r2:#3D66F0; --r3:#6687F5; --r4:#8EA7F8; --r5:#B5C6FB; --r6:#D4DEFC; --rest:#CBD5E1;
@@ -18,13 +18,13 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0B1524; --surface:#111E31; --surface2:#16253B; --ink:#E7EEF6; --ink2:#BCCCDC; --muted:#8AA1B8; --line:#22344D; --line2:#2F4562;
+  --bg:#0B1524; --topo:#1E1E22; --surface:#111E31; --surface2:#16253B; --ink:#E7EEF6; --ink2:#BCCCDC; --muted:#8AA1B8; --line:#22344D; --line2:#2F4562;
   --brand:#6F8DFF; --brand-soft:rgba(111,141,255,.12); --focus:#FFB627; --focus-ink:#2B1A00; --focus-soft:rgba(255,182,39,.16);
   --up:#3DC48F; --down:#FF7A70;
   --r1:#6F8DFF; --r2:#5876E6; --r3:#4661C7; --r4:#394FA3; --r5:#2E4080; --r6:#263565; --rest:#2A3A52;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0B1524; --surface:#111E31; --surface2:#16253B; --ink:#E7EEF6; --ink2:#BCCCDC; --muted:#8AA1B8; --line:#22344D; --line2:#2F4562;
+  --bg:#0B1524; --topo:#1E1E22; --surface:#111E31; --surface2:#16253B; --ink:#E7EEF6; --ink2:#BCCCDC; --muted:#8AA1B8; --line:#22344D; --line2:#2F4562;
   --brand:#6F8DFF; --brand-soft:rgba(111,141,255,.12); --focus:#FFB627; --focus-ink:#2B1A00; --focus-soft:rgba(255,182,39,.16);
   --up:#3DC48F; --down:#FF7A70;
   --r1:#6F8DFF; --r2:#5876E6; --r3:#4661C7; --r4:#394FA3; --r5:#2E4080; --r6:#263565; --rest:#2A3A52;
@@ -235,7 +235,7 @@ footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px}
 header.top,.banda,.abertura,.cidade-top,#app>.filtros,#app>.subramos{
   --ink:#F3F6FA; --ink2:#C9D4E3; --muted:#9FB0C6; --surface:#13263A; --surface2:#182E47; --line:#2A4163; --line2:#3A5478;
   --brand:#9DB4FF; --brand-soft:rgba(157,180,255,.14); --up:#7BE3A9; --down:#FF9A8F; color:var(--ink)}
-header.top{background:var(--noite);backdrop-filter:none;border-bottom:1px solid #1C2F48}
+header.top{background:var(--topo);backdrop-filter:none;border-bottom:1px solid rgba(255,255,255,.08)}
 nav.abas button{color:#B9C6D8}
 nav.abas button:hover{background:#13263A}
 nav.abas button[aria-selected="true"]{background:#FFFFFF;color:#0D1B2A;font-weight:600}
@@ -477,7 +477,7 @@ nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="marca" href="#" data-aba="corrida" aria-label="Mirante, início">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="17" width="6" height="12" rx="2" fill="var(--r4)"/><rect x="10" y="10" width="6" height="19" rx="2" fill="var(--r2)"/><rect x="18" y="4" width="6" height="25" rx="2" fill="var(--focus)"/><rect x="26" y="13" width="4" height="16" rx="2" fill="var(--r5)"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 26.5 6v8.2c0 6.8-4.4 11.7-10.5 15.3C9.9 25.9 5.5 21 5.5 14.2V6Z" fill="#F2F4F7"/><rect x="10" y="16" width="3.2" height="6.5" rx="1" fill="#232327"/><rect x="14.4" y="12" width="3.2" height="10.5" rx="1" fill="var(--focus)"/><rect x="18.8" y="14.5" width="3.2" height="8" rx="1" fill="#232327"/></svg>
     <span>Mirante<small>mercado segurador</small></span></a>
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="corrida">Corrida</button>
