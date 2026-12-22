@@ -537,6 +537,11 @@ nav.abas .pilula{box-shadow:inset 0 -2px 0 var(--ouro)}
 @media (max-width:980px){header.top .top-in{padding-left:28px;padding-right:28px}}
 @media (max-width:640px){header.top .top-in{padding-left:12px;padding-right:12px}.top-in .marca{gap:6px}.top-in .marca span{font-size:15px;letter-spacing:.08em}.top-in .marca img{height:34px}header.top .top-in{gap:8px}.top-in .top-dir{margin-left:auto;gap:6px}.top-in .foco-sel{padding-left:10px;gap:6px}.top-in .foco-sel select{max-width:118px}}
 @media (max-width:640px){.cidade-top.sp{padding-bottom:128px;align-items:stretch}.sp-noite{height:150px;-webkit-mask-image:none;mask-image:none}.marca img{height:38px}.marca span{font-size:17px}}
+
+/* Fundo da Corrida: petróleo bem claro abaixo do gráfico, no lugar do branco (pedido do Bruno, 22/12/2026) */
+body.na-corrida{background:linear-gradient(180deg,#CFE6E0 0,#DFEEE9 460px,#EAF3F0 100%);background-attachment:fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.na-corrida{background:linear-gradient(180deg,#082630 0,#061D26 460px,#05181F 100%);background-attachment:fixed}}
+:root[data-theme="dark"] body.na-corrida{background:linear-gradient(180deg,#082630 0,#061D26 460px,#05181F 100%);background-attachment:fixed}
 </style>
 </head>
 <body>
