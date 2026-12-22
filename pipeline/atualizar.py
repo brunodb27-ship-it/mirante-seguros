@@ -350,7 +350,12 @@ def gravar_ses(S, assinatura):
         for i in range(11, n):
             cand |= set(sorted(rol, key=lambda g: -rol[g][i])[:12])
         cand = sorted(cand, key=lambda g: -rol[g][-1])[:24]
-        return {"g": cand, "s": [rol[g][11:] for g in cand]}
+        # p: posição de cada grupo em cada mês, entre todos os grupos da linha (0 = sem prêmio)
+        pos = {g: [0] * n for g in rol}
+        for i in range(11, n):
+            for k, g in enumerate(sorted((g for g in rol if rol[g][i] > 0), key=lambda g: -rol[g][i]), 1):
+                pos[g][i] = k
+        return {"g": cand, "s": [rol[g][11:] for g in cand], "p": [pos[g][11:] for g in cand]}
     ids_todas = [l[0] for l in LINHAS]
     corrida = {"meses": meses[11:], "linhas": {"todas": corrida_de(ids_todas), "pessoas": corrida_de(["vida", "prestamista", "ap", "pessoas_outros"])}}
     for lid, _, _, _ in LINHAS:

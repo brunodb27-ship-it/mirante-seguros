@@ -190,6 +190,8 @@ tr.foco .barra{background:var(--focus)}
 .palco-ctl input{width:170px;accent-color:#FFB627;margin:0 8px}
 .palco-mes{position:absolute;left:20px;top:16px;font:600 14px var(--f-body);color:#9AABD6}
 .palco .b{cursor:pointer}
+.cidade-top p.pos-leg{font-size:13px;margin-top:6px}
+.pos-leg .sobe{color:var(--up)}.pos-leg .desce{color:var(--down)}
 @media (max-width:640px){.palco-ctl{left:12px;right:12px;top:auto;bottom:10px;justify-content:center}.palco-ctl input{width:110px}}
 
 /* cidade */
@@ -677,7 +679,7 @@ async function vCorrida(){
   if(!D.corr){ app.innerHTML='<div class="vazio">A corrida aparece depois da próxima atualização automática.</div>'; return; }
   const M=D.meta, L=D.corr.linhas[ST.clinha]||D.corr.linhas.todas, meses=D.corr.meses;
   const ops=[['todas','Todos os ramos'],['vida','Vida'],['prestamista','Prestamista'],['ap','Acidentes pessoais'],['pessoas','Pessoas (todas)'],['auto','Automóvel'],['patrimonial','Patrimonial'],['riscos_fin','Garantia']];
-  app.innerHTML=`<section class="cidade-top"><div><h1>A corrida do mercado</h1><p>Prêmio emitido em 12 meses, mês a mês, de ${rotMes(meses[0])} até ${rotMes(meses[meses.length-1])}. Clique numa barra para ver os números do grupo.</p></div>
+  app.innerHTML=`<section class="cidade-top"><div><h1>A corrida do mercado</h1><p>Prêmio emitido em 12 meses, mês a mês, de ${rotMes(meses[0])} até ${rotMes(meses[meses.length-1])}. Clique numa barra para ver os números do grupo.</p><p class="pos-leg">O número à esquerda é a posição no mercado. <b class="sobe">▲</b> subiu e <b class="desce">▼</b> caiu, em comparação com o mesmo mês um ano antes.</p></div>
     <div class="linhas" role="group" aria-label="Linha">${ops.map(([k,n])=>`<button class="chip" data-clinha="${k}" aria-pressed="${ST.clinha===k}">${n}</button>`).join('')}</div></section>
    <div class="palco" id="palco"><div class="palco-mes" id="pmes"></div>
     <div class="palco-ctl"><button id="pplay" class="on">Pausar</button><button id="pre">Recomeçar</button><input id="prng" type="range" min="0" max="${meses.length-1}" value="0" aria-label="Mês"></div></div>
@@ -687,7 +689,8 @@ async function vCorrida(){
 function corrida(L,meses){
   if(corrTimer){ corrTimer.stop(); corrTimer=null; }
   const M=D.meta, box=$('#palco'), W=box.clientWidth, mob=W<640, N=10, H=mob?560:600;
-  const P={t:mob?54:64,r:mob?16:150,b:mob?70:40,l:mob?16:Math.min(260,W*.24)};
+  const RK=mob?36:48; // coluna da classificação
+  const P={t:mob?54:64,r:mob?16:150,b:mob?70:40,l:RK+(mob?16:Math.min(260,W*.24))};
   const svg=d3.select(box).insert('svg','.palco-ctl').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
   const ano=svg.append('text').attr('x',W-24).attr('y',H-P.b-6).attr('text-anchor','end').attr('fill','#16275A').style('font',`700 ${mob?96:200}px 'Poppins','Inter',sans-serif`).style('letter-spacing','-.05em');
   const bh=(H-P.t-P.b)/N, x=d3.scaleLinear().range([P.l,W-P.r]), g=svg.append('g');
@@ -701,14 +704,18 @@ function corrida(L,meses){
     const b=g.selectAll('g.b').data(dados,d=>d.k);
     const en=b.enter().append('g').attr('class','b').attr('transform',`translate(0,${P.t+N*bh})`);
     en.append('rect').attr('x',P.l).attr('height',bh*.72).attr('rx',bh*.36).attr('fill',d=>cor(d.k));
+    // classificação no começo da linha: posição e quantas posições subiu ou caiu em 12 meses
+    const ps=en.append('g').attr('class','pos').attr('transform',`translate(${mob?8+RK/2-6:12+RK/2-8},${bh*.36})`);
+    ps.append('text').attr('class','po').attr('text-anchor','middle').attr('fill','#EAF0FF').style('font',`700 ${mob?14:18}px 'Poppins','Inter',sans-serif`);
+    ps.append('text').attr('class','dt').attr('text-anchor','middle').attr('y',mob?14:16).style('font',`600 ${mob?10:11.5}px 'Inter',sans-serif`);
     // nome em até 2 linhas, alinhado à direita, com o logo à esquerda
     const nm=en.append('text').attr('class','nm').attr('text-anchor','end').attr('fill','#EAF0FF').style('font',"600 14px 'Inter',sans-serif");
-    nm.each(function(d){ if(mob) return; const ls=quebra(nome(d.k),Math.max(14,Math.floor((P.l-70)/7.6))), t=d3.select(this);
+    nm.each(function(d){ if(mob) return; const ls=quebra(nome(d.k),Math.max(14,Math.floor((P.l-RK-70)/7.6))), t=d3.select(this);
       ls.forEach((l,ix)=>t.append('tspan').attr('x',P.l-12).attr('y',bh*.36+(ix-(ls.length-1)/2)*16).attr('dy','.35em').text(l)); });
     // logo ao lado do nome: moldura branca de cantos arredondados, sempre do mesmo tamanho
     const tenta=(sel,ok)=>sel.each(function(d){ const el=d3.select(this), u=logoSrcs(d.k,null); let i=0; if(!u.length){ el.remove(); return; }
       el.on('load',()=>ok(this,d)).on('error',()=>{ LOGO_RUIM.add(u[i]); i++; if(i<u.length) el.attr('href',u[i]); else el.remove(); }).attr('href',u[0]); });
-    if(!mob){ const TW=56,TH=32, lg=en.append('g').attr('class','lg').style('opacity',0).attr('transform',function(){ const ts=[...this.parentNode.querySelectorAll('.nm tspan')]; const w=Math.max(0,...ts.map(t=>t.getComputedTextLength())); return `translate(${Math.max(4,P.l-12-w-TW-12)},${bh*.36-TH/2})`; });
+    if(!mob){ const TW=56,TH=32, lg=en.append('g').attr('class','lg').style('opacity',0).attr('transform',function(){ const ts=[...this.parentNode.querySelectorAll('.nm tspan')]; const w=Math.max(0,...ts.map(t=>t.getComputedTextLength())); return `translate(${Math.max(RK+4,P.l-12-w-TW-12)},${bh*.36-TH/2})`; });
       lg.append('rect').attr('width',TW).attr('height',TH).attr('rx',8).attr('fill','#fff');
       tenta(lg.append('image').attr('x',6).attr('y',5).attr('width',TW-12).attr('height',TH-10).attr('preserveAspectRatio','xMidYMid meet'),(el,d)=>{ const c=corFundo(el,el.getAttribute('href')); if(c) d3.select(el.parentNode).select('rect').attr('fill',c); d3.select(el.parentNode).transition().duration(250).style('opacity',1); }); }
     // ponta da barra: círculo branco do mesmo tamanho para todos; o logo entra inteiro dentro dele (a sigla some quando o logo carrega)
@@ -720,6 +727,9 @@ function corrida(L,meses){
     en.style('opacity',d=>ST.escolha!=null&&d.k!==ST.escolha?.45:1);
     en.on('click',(e,d)=>{ parar(); ST.escolha=d.k; g.selectAll('g.b').style('opacity',x=>x.k===d.k?1:.45); $('#ficha').innerHTML=fichaHTML(cidadeDados()); $('#ficha').scrollIntoView({behavior:'smooth',block:'nearest'}); });
     const all=en.merge(b);
+    all.each(function(d,ix){ const s=L.g.indexOf(d.k), pos=(L.p&&L.p[s][j])||ix+1, temBase=L.p&&j>=12, ant=temBase?L.p[s][j-12]:0, dif=ant?ant-pos:0, el=d3.select(this);
+      el.select('.po').text(pos+'º').attr('dy',temBase?'-.05em':'.35em');
+      el.select('.dt').text(!temBase?'':!ant?'novo':dif>0?'▲'+dif:dif<0?'▼'+(-dif):'=').attr('fill',dif>0?'#3DDC97':dif<0?'#FF7A70':'#9AABD6'); });
     all.transition().duration(dur).ease(d3.easeLinear).attr('transform',(d,ix)=>`translate(0,${P.t+ix*bh})`);
     all.select('rect').transition().duration(dur).ease(d3.easeLinear).attr('width',d=>Math.max(4,x(d.v)-P.l));
     all.select('.ic').transition().duration(dur).ease(d3.easeLinear).attr('transform',d=>`translate(${x(d.v)},${bh*.36})`);
