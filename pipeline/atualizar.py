@@ -471,6 +471,7 @@ def main():
     ap.add_argument("--zip"); ap.add_argument("--forcar", action="store_true")
     ap.add_argument("--sem-noticias", action="store_true"); ap.add_argument("--so-noticias", action="store_true")
     a = ap.parse_args()
+    susep_fora = False
     DADOS.mkdir(parents=True, exist_ok=True)
     try:
         meta = json.loads((DADOS / "meta.json").read_text(encoding="utf-8"))
@@ -487,13 +488,25 @@ def main():
             else:
                 with tempfile.TemporaryDirectory() as tmp:
                     z = os.path.join(tmp, "base.zip")
-                    baixar(z)
-                    meta = gravar_ses(processar_ses(z), ass)
-                    seguros.gerar(z, ass)
+                    try:
+                        baixar(z)
+                    except SystemExit as e:   # SUSEP fora do ar: mantém a base anterior e segue com IPCA e notícias
+                        log(e)
+                        susep_fora = True
+                    else:
+                        meta = gravar_ses(processar_ses(z), ass)
+                        seguros.gerar(z, ass)
     if not a.so_noticias:
         seguros.atualizar_ipca()
     if meta and not a.sem_noticias:
         atualizar_noticias(meta)
+    if susep_fora:
+        # avisa o workflow para gravar o que deu certo; sai com erro para o GitHub continuar mandando o e-mail
+        saida = os.environ.get("GITHUB_OUTPUT")
+        if saida:
+            with open(saida, "a", encoding="utf-8") as f:
+                f.write("parcial=sim\n")
+        raise SystemExit("SUSEP fora do ar: notícias atualizadas, base da SUSEP mantida como estava.")
 
 
 if __name__ == "__main__":

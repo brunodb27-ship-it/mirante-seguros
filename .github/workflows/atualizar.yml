@@ -27,8 +27,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Atualizar SUSEP e notícias
+        id: atualizar
         run: python pipeline/atualizar.py ${{ github.event.inputs.forcar == 'true' && '--forcar' || '' }}
       - name: Gravar no repositório
+        if: ${{ success() || (failure() && steps.atualizar.outputs.parcial == 'sim') }}
         run: |
           git config user.name "robo-mirante"
           git config user.email "robo-mirante@users.noreply.github.com"
