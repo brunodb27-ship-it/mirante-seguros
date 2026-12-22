@@ -171,6 +171,9 @@ tr.foco .barra{background:var(--focus)}
 .vazio{padding:28px 0;color:var(--muted);text-align:center}
 
 /* comparar */
+:root{--c1:#1747E5; --c2:#D81B3F; --c3:#0AA5C9; --c4:#9A1FC2; --c5:#008A45; --c6:#FF5CA8;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#3B6FF5; --c2:#E0343F; --c3:#12A9CC; --c4:#B23BD9; --c5:#159A4E; --c6:#E4579F;}}
+:root[data-theme="dark"]{--c1:#3B6FF5; --c2:#E0343F; --c3:#12A9CC; --c4:#B23BD9; --c5:#159A4E; --c6:#E4579F;}
 .comp-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 6px 5px 12px;font-size:13.5px}
 .cc i{width:10px;height:10px;border-radius:50%}
@@ -1146,10 +1149,10 @@ async function vComparar(){
   if(!sel.length){ sel=lista.slice(0,4).map(r=>r.k); const f=lista.find(r=>ehFoco(r.k)); if(f&&!sel.includes(f.k)) sel.push(f.k); }
   ST.compAtual=sel;
   const by=new Map(lista.map(r=>[r.k,r])), rs=sel.map(k=>by.get(k));
-  const cores=paleta(6); let ci=0; const cor=new Map(sel.map(k=>[k,ehFoco(k)?css('--focus'):cores[ci++]]));
+  const cores=[1,2,3,4,5,6].map(i=>css('--c'+i)); let ci=0; const cor=new Map(sel.map(k=>[k,ehFoco(k)?css('--focus'):cores[ci++]]));
   corpo.innerHTML=`<section class="abertura"><h1>Lado a lado em ${esc(nomeLinha(ST.linha).toLowerCase())}</h1><div class="sub"><span>${esc(P.rot)}</span><span>até 6 ${ST.nivel==='grupo'?'grupos':'seguradoras'}</span></div></section>
    <div class="comp-chips" style="margin:18px 0 6px">${sel.map(k=>`<span class="cc" style="padding-left:6px">${logoTile(k,36,22,{raio:7})}${esc(nomeEnt(k))}<button data-tira="${k}" aria-label="Tirar ${esc(nomeEnt(k))}">×</button></span>`).join('')}
-    ${sel.length<6?`<select class="add-sel" id="c-add" aria-label="Adicionar seguradora"><option value="">+ adicionar</option>${lista.filter(r=>!sel.includes(r.k)).slice(0,80).map(r=>`<option value="${r.k}">${esc(r.nome)}</option>`).join('')}</select>`:''}</div>
+    ${sel.length<6?`<select class="add-sel" id="c-add" aria-label="Adicionar seguradora"><option value="">+ adicionar</option>${lista.filter(r=>!sel.includes(r.k)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt',{sensitivity:'base'})).map(r=>`<option value="${r.k}">${esc(r.nome)}</option>`).join('')}</select>`:''}</div>
    <section class="painel" style="margin:16px 0 22px"><div class="painel-b" style="padding-top:16px"><div class="tab-wrap"><table><thead><tr><th class="l">Indicador</th>${rs.map(r=>`<th class="th-seg"><div class="th-in">${logoTile(r.k,96,54,{raio:12,cor:cor.get(r.k)})}<span class="n">${esc(r.nome)}</span></div></th>`).join('')}<th style="vertical-align:bottom">Mercado</th></tr></thead><tbody>
     ${[['Posição',r=>r.pos+'º','—'],['Prêmio emitido',r=>fV(r.emit),fV(merc.emit)],['Participação',r=>fP(r.share),'100%'],['Crescimento',r=>`<span class="${cl(r.cres)}">${fP(r.cres,1,true)}</span>`,`<span class="${cl(merc.cres)}">${fP(merc.cres,1,true)}</span>`],
       ['Prêmio ganho',r=>fV(r.ganho),fV(merc.ganho)],['Sinistros',r=>fV(r.sin),fV(merc.sin)],['Sinistralidade',r=>fP(r.sinist),fP(merc.sinist)],['Comissão',r=>fP(r.comis),fP(merc.comis)],
@@ -1169,9 +1172,9 @@ async function vComparar(){
    ${comp(ST.linha)||ramosDaLinha(ST.linha).length>1?`<section class="painel" style="margin-bottom:26px"><div class="painel-h"><h2>Mix de ramos</h2><p>como o prêmio de cada uma se divide · ${esc(P.rot)}</p></div><div class="painel-b"><div class="chart"><canvas id="ch-mix"></canvas></div></div></section>`:''}`;
   // séries
   const Se=serie12(rows,sel,0), Ss=serie12(rows,sel,2), n=D.meta.meses.length, ini=Math.max(11,n-48), lab=D.meta.meses.slice(ini).map(rotMes);
-  const dsSh=sel.map((k,i)=>({label:nomeEnt(k),data:Se.ent[i].slice(ini).map((v,j)=>v!=null&&Se.tot[ini+j]?v/Se.tot[ini+j]:null),borderColor:cor.get(k),borderWidth:ehFoco(k)?3:1.8,pointRadius:0,tension:.25}));
+  const dsSh=sel.map((k,i)=>({label:nomeEnt(k),data:Se.ent[i].slice(ini).map((v,j)=>v!=null&&Se.tot[ini+j]?v/Se.tot[ini+j]:null),borderColor:cor.get(k),backgroundColor:cor.get(k),borderWidth:ehFoco(k)?3.8:2.6,pointRadius:0,tension:.25}));
   D.charts.sh=new Chart($('#ch-sh'),{type:'line',data:{labels:lab,datasets:dsSh},options:optsBase(v=>fP(v,1))});
-  const dsSi=sel.map((k,i)=>({label:nomeEnt(k),data:Ss.ent[i].slice(ini).map((v,j)=>{ const g=Se.ganho[i][ini+j]; return v!=null&&g>0?v/g:null; }),borderColor:cor.get(k),borderWidth:ehFoco(k)?3:1.8,pointRadius:0,tension:.25}));
+  const dsSi=sel.map((k,i)=>({label:nomeEnt(k),data:Ss.ent[i].slice(ini).map((v,j)=>{ const g=Se.ganho[i][ini+j]; return v!=null&&g>0?v/g:null; }),borderColor:cor.get(k),backgroundColor:cor.get(k),borderWidth:ehFoco(k)?3.8:2.6,pointRadius:0,tension:.25}));
   dsSi.push({label:'Mercado',data:Ss.tot.slice(ini).map((v,j)=>{ const g=Se.totG[ini+j]; return v!=null&&g>0?v/g:null; }),borderColor:css('--muted'),borderDash:[5,4],borderWidth:1.4,pointRadius:0});
   D.charts.si=new Chart($('#ch-si'),{type:'line',data:{labels:lab,datasets:dsSi},options:optsBase(v=>fP(v,0))});
   if($('#ch-mix')){
@@ -1217,7 +1220,8 @@ async function vSeguradora(){
   const ic=icDe(t), roe=t&&bp.pl>0&&t.lucro!=null?t.lucro*(bp.anual||1)/bp.pl:null;
   const cias=M.cias.filter(c=>c[2]===gk).map(c=>c[1]);
   res.sort((a,b)=>b.r.emit-a.r.emit);
-  if(SV.visao!=='total'&&!res.some(x=>x.l.id===SV.visao)) SV.visao='total';
+  const temPessoas=res.some(x=>PESSOAS.includes(x.l.id));
+  if(SV.visao!=='total'&&!(SV.visao==='pessoas'?temPessoas:res.some(x=>x.l.id===SV.visao))) SV.visao='total';
   const nots=(D.not&&D.not.grupos&&D.not.grupos[M.grupos[gk][0]])||[];
   // série anual (SES) da seguradora e do mercado, por linha
   const ms=M.meses, anos=[...new Set(ms.map(m=>m.slice(0,4)))], ai=new Map(anos.map((a,i)=>[a,i]));
@@ -1228,6 +1232,8 @@ async function vSeguradora(){
   for(const [lid,rows] of Object.entries(R)){ const x=S[lid]=novo();
     for(const r of rows){ const a=ai.get(ms[r[0]].slice(0,4)), meu=M.cias[r[1]][2]===gk;
       for(const alvo of [x,S.total]){ const mm=alvo.m[a]; mm[0]+=r[3]; mm[1]+=r[4]; mm[2]+=r[5]; mm[3]+=r[6]; if(meu){ const gg=alvo.g[a]; gg[0]+=r[3]; gg[1]+=r[4]; gg[2]+=r[5]; gg[3]+=r[6]; } } } }
+  S.pessoas=novo();
+  for(const lid of PESSOAS){ if(!S[lid]) continue; for(const q of ['g','m']) S[lid][q].forEach((v,i)=>v.forEach((n,j)=>S.pessoas[q][i][j]+=n)); }
   const ini=anos.findIndex((a,i)=>S.total.g[i][0]>0); const A=ini<0?[]:anos.slice(ini).map((a,k)=>k+ini);
   const kpi=(k,v,d,c='')=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="d">${d}</div></div>`;
   $('#s-corpo').className=''; $('#s-corpo').innerHTML=`
@@ -1248,7 +1254,7 @@ async function vSeguradora(){
     <section class="painel"><div class="painel-h"><h2>Notícias</h2><p>${nots.length?'últimos 60 dias':''}</p></div><div class="painel-b" style="max-height:460px;overflow:auto">${nots.length?`<div class="nots">${nots.slice(0,12).map(it=>notHTML(it)).join('')}</div>`:'<div class="vazio">Sem notícias recentes deste grupo.</div>'}</div></section>
    </div>
    <section class="painel" style="margin-bottom:22px"><div class="painel-h"><h2>Desempenho ano a ano</h2><p>prêmios, sinistros e comissões informados à SUSEP</p></div>
-    <div class="painel-b"><div class="linhas" role="group" aria-label="Visão">${[['total','Total'],...res.map(x=>[x.l.id,x.l.nome])].map(([k,n])=>`<button class="chip" data-visao="${k}" aria-pressed="${SV.visao===k}">${esc(n)}</button>`).join('')}</div></div></section>
+    <div class="painel-b"><div class="linhas" role="group" aria-label="Visão">${[['total','Total'],...(temPessoas?[['pessoas',COMPOSTAS.pessoas.nome]]:[]),...res.map(x=>[x.l.id,x.l.nome])].map(([k,n])=>`<button class="chip" data-visao="${k}" aria-pressed="${SV.visao===k}">${esc(n)}</button>`).join('')}</div></div></section>
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Prêmio, sinistros e comissões</h2><p>por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-psc"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>Sinistralidade e comissão</h2><p>contra a média do mercado</p></div><div class="painel-b"><div class="chart"><canvas id="ch-ind"></canvas></div></div></section>
