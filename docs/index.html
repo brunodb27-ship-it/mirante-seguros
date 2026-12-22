@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mirante · mercado segurador</title>
+<link rel="icon" type="image/png" href="icone-mirante.png">
+<link rel="apple-touch-icon" href="icone-mirante.png">
 <meta name="description" content="Comparativo do mercado segurador brasileiro com dados públicos da SUSEP, atualizado automaticamente.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,7 +44,8 @@ button,select,input{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:22px;height:64px}
 .marca{display:flex;align-items:center;gap:10px;font:800 21px/1 var(--f-disp);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-.marca svg{width:28px;height:28px}
+.marca img{width:40px;height:40px;border-radius:9px;background:#fff;display:block}
+.marca small{white-space:nowrap}
 .marca small{font:500 12px/1.2 var(--f-body);color:var(--muted);letter-spacing:0;display:block;margin-top:2px}
 nav.abas{display:flex;gap:2px;margin-left:8px}
 nav.abas button{border:0;background:none;padding:8px 13px;border-radius:999px;color:var(--ink2);cursor:pointer;font-weight:500}
@@ -482,7 +485,7 @@ nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="marca" href="#" data-aba="corrida" aria-label="Mirante, início">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 26.5 6v8.2c0 6.8-4.4 11.7-10.5 15.3C9.9 25.9 5.5 21 5.5 14.2V6Z" fill="#F2F4F7"/><rect x="10" y="16" width="3.2" height="6.5" rx="1" fill="#232327"/><rect x="14.4" y="12" width="3.2" height="10.5" rx="1" fill="var(--focus)"/><rect x="18.8" y="14.5" width="3.2" height="8" rx="1" fill="#232327"/></svg>
+    <img src="icone-mirante.png" alt="" width="40" height="40">
     <span>Mirante<small>mercado segurador</small></span></a>
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="corrida">Corrida</button>
