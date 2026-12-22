@@ -389,7 +389,7 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .ic.girando{cursor:grabbing}.ic.mira{cursor:pointer}
 .ic::before{content:"";position:absolute;inset:0;pointer-events:none;background:
   radial-gradient(60% 40% at 50% 70%,rgba(64,112,214,.30),transparent 70%),
-  radial-gradient(22px 22px at 88% 17%,#F4F1DE 0 46%,rgba(244,241,222,.25) 60%,transparent 72%),radial-gradient(110px 110px at 88% 17%,rgba(180,205,255,.20),transparent 70%),
+  radial-gradient(22px 22px at var(--lua-x,88%) var(--lua-y,17%),#F4F1DE 0 46%,rgba(244,241,222,.25) 60%,transparent 72%),radial-gradient(110px 110px at var(--lua-x,88%) var(--lua-y,17%),rgba(180,205,255,.20),transparent 70%),
   radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 9%,#cfe0ff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 41% 22%,#fff 50%,transparent 51%),
   radial-gradient(1px 1px at 58% 12%,#dfe9ff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 71% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 86% 10%,#cfe0ff 50%,transparent 51%),
   radial-gradient(1px 1px at 93% 26%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 31%,#dfe9ff 50%,transparent 51%),radial-gradient(1px 1px at 49% 5%,#fff 50%,transparent 51%);opacity:.9}
@@ -407,7 +407,7 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .ic-tip b{display:block;font:600 14px var(--f-disp);margin-bottom:2px;color:#fff}
 .ic-tip span{color:#9FB0C6}
 .ic-dica{position:absolute;right:34px;bottom:26px;font-size:11.5px;color:#8FA3C4;pointer-events:none;background:rgba(10,22,44,.5);border:1px solid rgba(150,180,255,.18);border-radius:999px;padding:5px 11px}
-@media (max-width:640px){.ic{margin:6px -16px 0;height:400px}.ic-dica{right:20px;bottom:18px;font-size:10.5px}.ic-pct{font-size:10.5px;padding:3px 5px}.ic-nm{font-size:10.5px}}
+@media (max-width:640px){.ic{margin:6px -16px 0;height:400px;--lua-x:78%;--lua-y:22%}.ic-dica{right:20px;bottom:18px;font-size:10.5px}.ic-pct{font-size:10.5px;padding:3px 5px}.ic-nm{font-size:10.5px}}
 
 /* aba Resultados (lucro no formato Siscorp, crescimento e projeções) */
 .sq .painel{margin:22px 0}
@@ -1004,7 +1004,7 @@ function desenhaDisp(lista,f,merc){
 let IC=null;
 function carregaThree(){ if(window.THREE) return Promise.resolve(); return carregaThree.p||(carregaThree.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'; s.onload=()=>ok(); s.onerror=er; document.head.appendChild(s); })); }
 function icDestroi(){ if(!IC) return; const c=IC; IC=null; cancelAnimationFrame(c.raf); c.obs&&c.obs.disconnect(); c.ro&&c.ro.disconnect(); c.tira&&c.tira();
-  c.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ ['map','emissiveMap'].forEach(k=>m[k]&&m[k].dispose()); m.dispose(); }); });
+  c.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ ['map','emissiveMap','alphaMap'].forEach(k=>m[k]&&m[k].dispose()); m.dispose(); }); });
   c.scene.traverse(o=>{ if(o.isLight&&o.shadow) o.shadow.dispose(); }); c.renderer.dispose(); try{ c.renderer.forceContextLoss(); }catch{} }
 // fachada: grade de janelas, algumas acesas (map) e o que brilha (emissiveMap)
 function icJanelas(T,semente,ambar){
@@ -1123,6 +1123,9 @@ async function icInicia(lista,f){
   for(let i=0;i<=8;i++){ gg.beginPath(); gg.moveTo(i*64,0); gg.lineTo(i*64,512); gg.moveTo(0,i*64); gg.lineTo(512,i*64); gg.stroke(); }
   const tg=new T.CanvasTexture(cg); tg.wrapS=tg.wrapT=T.RepeatWrapping; tg.repeat.set(40,40); tg.colorSpace=T.SRGBColorSpace; tg.anisotropy=8;
   const chao=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({map:tg,roughness:.9,metalness:.05,color:0xA9BCE0})); chao.rotation.x=-Math.PI/2; chao.receiveShadow=true; scene.add(chao);
+  { const c=document.createElement('canvas'); c.width=c.height=256; const g2=c.getContext('2d'), gr=g2.createRadialGradient(128,128,0,128,128,128);
+    gr.addColorStop(0,'#fff'); gr.addColorStop(.22,'#fff'); gr.addColorStop(.55,'#000'); gr.addColorStop(1,'#000'); g2.fillStyle=gr; g2.fillRect(0,0,256,256);
+    chao.material.alphaMap=new T.CanvasTexture(c); chao.material.transparent=true; chao.renderOrder=-2; }
   const AVZ=estreito?11.8:8.6; // em tela estreita a avenida vai mais à frente para não cobrir os nomes
   const calcada=new T.Mesh(new T.PlaneGeometry(larg+44,AVZ+2.4),new T.MeshStandardMaterial({color:0x1D3258,roughness:.85,metalness:.05})); calcada.rotation.x=-Math.PI/2; calcada.position.set(0,.005,(AVZ-1.9-4.3)/2); calcada.receiveShadow=true; scene.add(calcada);
   const av=new T.Mesh(new T.PlaneGeometry(400,2.9),new T.MeshStandardMaterial({color:0x17263F,roughness:.55,metalness:.25})); av.rotation.x=-Math.PI/2; av.position.set(0,.01,AVZ); av.receiveShadow=true; scene.add(av);
