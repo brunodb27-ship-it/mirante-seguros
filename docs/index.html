@@ -438,6 +438,21 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .rx-op p{margin:0 0 8px;line-height:1.45;font-size:13.5px} .rx-op p:last-child{margin:0}
 .rx-merc{margin:0 0 4px;padding:9px 14px;border-radius:10px;background:var(--brand-soft);color:var(--ink2);font-size:13.5px}
 .rx-merc b{color:var(--ink)}
+.pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pl-chips button{border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+.pl-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.pl-lado h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.pl-lado h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pl-lin{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:8px 6px;cursor:pointer}
+.pl-lin:disabled{cursor:default}
+.pl-lin.foco{background:var(--brand-soft);border-radius:8px}
+.pl-lin .pos-n{color:var(--muted);font-weight:700;font-size:13px}
+.pl-lin .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-lin .dv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.pl-lin .bar{grid-column:2;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.pl-lin .bar i{display:block;height:100%;border-radius:4px}
+.pl-lin small{grid-column:2/4;color:var(--muted);font-size:12px}
+#pt-detalhe{scroll-margin-top:84px}
 .pt-leg{margin:0 0 12px;line-height:1.5;font-size:13.5px}
 .pt-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);margin-bottom:10px}
 .pt-top{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(170px,1.2fr) minmax(130px,.9fr);gap:10px 16px;align-items:center}
@@ -1493,7 +1508,7 @@ function vResultados(){
 // Dados de docs/data/seguros.json, gerados por pipeline/seguros.py a partir do SES da SUSEP.
 // Prêmios e lucros em R$ mil. Vetor de prêmio por linha: [ytd0, ytd, t0, t1, ... t5]
 // (ytd0 = mesmo período do ano anterior; t0 = últimos 12 meses; t1 = os 12 meses de um ano antes; ...)
-const S={seg:null,segErr:'',macro:null,sq:{vis:'resumo',ralvo:'',nivel:'grupo',top:'50',ord:'l',dir:-1,q:'',linha:'',base:'ytd',cnivel:'grupo',csort:'p',cdir:-1,ctop:'50',rnivel:'linhas',rlinha:'',esc:'mercado',alvo:'',anos:'5',man:'8',lab:''}};
+const S={seg:null,segErr:'',macro:null,sq:{vis:'resumo',ralvo:'',nivel:'grupo',top:'50',ord:'l',dir:-1,q:'',linha:'',base:'ytd',cnivel:'grupo',csort:'p',cdir:-1,ctop:'50',rnivel:'linhas',rlinha:'',esc:'mercado',alvo:'',anos:'5',man:'8',lab:'',pl:'tot'}};
 async function loadSeg(){
   try{ S.seg=await getJSON('data/seguros.json'); sqPrepara(S.seg); S.macro={ipca:S.seg.ipca||null}; }catch(e){ S.segErr='Os dados do mercado segurador ainda não foram gerados. Eles aparecem depois da próxima rodada do robô da SUSEP.'; }
   if(ST.aba==='resultados') render();
@@ -1644,7 +1659,7 @@ function sqVResumo(){
   const tabGP=(xs,tit)=>`<div><div class="rx-h3">${tit}</div><div class="tab-wrap"><table><thead><tr><th class="l">Grupo</th><th>Variação da part.</th><th>Crescimento</th><th>Participação</th></tr></thead><tbody>${xs.map(x=>`<tr class="${x.u.k===a.k?'foco':''}"><td class="l"><b>${esc(x.u.n)}</b></td><td class="${sqCls(x.d)}">${sqPP(x.d)}</td><td class="${sqCls(x.c)}">${sqPct(x.c)}</td><td>${fP(x.u.v[1]/T[1],2)}</td></tr>`).join('')||'<tr><td class="l nota" colspan="4">Nenhum</td></tr>'}</tbody></table></div></div>`;
   // carteira por linha
   const cart=[...linhas].filter(x=>x.p>0).sort((x,y)=>y.p-x.p);
-  const sel=`<div class="rx-sel"><label for="rx-alvo">Seguradora</label><select class="inp" id="rx-alvo" data-sq="ralvo">${porP.slice(0,60).map(u=>[u.k,u.n]).sort((x,y)=>x[1].localeCompare(y[1],'pt')).map(([k,n])=>`<option value="${esc(k)}" ${k===a.k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
+  const sel=`<div class="rx-sel"><label for="rx-alvo">Seguradora</label><select class="inp" id="rx-alvo" data-sq="ralvo">${[...porP.slice(0,60),...(porP.indexOf(a)>=60?[a]:[])].map(u=>[u.k,u.n]).sort((x,y)=>x[1].localeCompare(y[1],'pt')).map(([k,n])=>`<option value="${esc(k)}" ${k===a.k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   const kp=(k,v,d,t,c='')=>`<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><span class="d ${c}">${d}</span>${t}</div>`;
   return `<section class="painel"><div class="painel-h"><h2>Resumo para a diretoria · ${esc(a.n)}</h2>${sel}</div><div class="painel-b">
     <div class="kpis">
@@ -1672,6 +1687,31 @@ function sqVResumo(){
 }
 
 // ---------- participação: onde a seguradora perde e ganha espaço, e quem está do outro lado
+// ---------- placar do mercado: quem ganhou e quem perdeu participação, no total e por ramo
+function sqPlacar(a){
+  const D=S.seg, q=S.sq, comp=sqAnoComp(D.ses_ate), per=`jan–${sqMes(D.ses_ate)}`;
+  const curto={ap:'Acidentes pessoais',riscos_fin:'Garantia',prestamista:'Prestamista'};
+  const ramos=D.linhas.map(x=>x[0]).filter(l=>l!=='prev').map(l=>({l,m:sqUnidades('grupo',l).reduce((s,u)=>s+u.v[1],0)})).filter(x=>x.m>=1e5).sort((x,y)=>y.m-x.m);
+  const l=ramos.some(x=>x.l===q.pl)?q.pl:'tot';
+  const U=sqUnidades('grupo',l==='tot'?'':l), T=U.reduce((s,u)=>sqAdd(s,u.v),sqZ());
+  const sh=(u,i)=>T[i]>0?u.v[i]/T[i]:0;
+  const L=U.filter(u=>u.v[0]>0||u.v[1]>0).map(u=>({k:u.k,n:u.n,s:sh(u,1),s0:sh(u,0),d:sh(u,1)-sh(u,0),d12:sh(u,2)-sh(u,3),ativa:u.v[1]>0}));
+  const gan=L.filter(x=>x.d>=0.00005).sort((i,j)=>j.d-i.d), per_=L.filter(x=>x.d<=-0.00005).sort((i,j)=>i.d-j.d);
+  const max=Math.max(1e-9,...L.map(x=>Math.abs(x.d)));
+  const lin=(x,pos,up)=>`<button class="pl-lin ${x.k===a.k?'foco':''}" ${x.ativa?`data-sqquem="${esc(x.k)}" title="Ver onde ${esc(x.n)} ganha e perde"`:'disabled'}>
+    <span class="pos-n">${pos}º</span><span class="nm">${esc(x.n)}</span><span class="dv ${up?'pos':'neg'}">${sqPP(x.d)}</span>
+    <span class="bar"><i style="width:${(Math.abs(x.d)/max*100).toFixed(1)}%;background:var(--${up?'up':'down'})"></i></span>
+    <small>${fP(x.s0,2)} → <b>${fP(x.s,2)}</b> · ${x.d<0?'−':'+'}${sqRS(Math.abs(x.d*T[1]))} · 12 meses ${sqPP(x.d12)}</small></button>`;
+  const lado=(tit,xs,up)=>{ const top=xs.slice(0,8).map((x,i)=>lin(x,i+1,up)).join(''), i=xs.findIndex(x=>x.k===a.k);
+    return `<div class="pl-lado"><h3><i style="background:var(--${up?'up':'down'})"></i>${tit} · ${xs.length}</h3>${top||'<p class="nota">Nenhuma.</p>'}${i>=8?lin(xs[i],i+1,up):''}</div>`; };
+  const nomeRamo=l==='tot'?'todos os ramos':(curto[l]||D.lnome[l]).toLowerCase();
+  return `<section class="painel"><div class="painel-h"><h2>Quem está ganhando e quem está perdendo</h2><p class="nota" style="margin:0">participação em ${esc(nomeRamo)} · ${per} contra ${comp}</p></div><div class="painel-b">
+    <div class="pl-chips" role="group" aria-label="Ramo">${[{l:'tot'},...ramos].map(x=>`<button data-sqpl="${x.l}" aria-pressed="${x.l===l}">${x.l==='tot'?'Todos os ramos':esc(curto[x.l]||D.lnome[x.l])}</button>`).join('')}</div>
+    <div class="rx-cols">${lado('Ganhando',gan,true)}${lado('Perdendo',per_,false)}</div>
+    <p class="nota" style="margin:10px 0 0">Toque numa seguradora para ver, logo abaixo, os ramos em que ela ganha e perde. Barra e variação em pontos de participação; o valor em R$ é essa variação aplicada ao prêmio do ramo no ano. Não mostra para onde cada cliente foi.</p>
+  </div></section>`;
+}
+
 function sqVPart(){
   const D=S.seg, q=S.sq, comp=sqAnoComp(D.ses_ate), per=`jan–${sqMes(D.ses_ate)}`;
   const U=sqUnidades('grupo',''), porP=U.filter(u=>u.v[1]>0).sort((a,b)=>b.v[1]-a.v[1]);
@@ -1701,10 +1741,10 @@ function sqVPart(){
     <div class="pt-outro"><span class="r">${perdeu?'Quem ganhou espaço':'Quem perdeu espaço'}</span>${chips(perdeu?x.ganham:x.perdem)||'<span class="nota">ninguém com 0,1 p.p. ou mais</span>'}<button class="pt-mais" data-sqlab="${x.l}" aria-expanded="${q.lab===x.l}">${q.lab===x.l?'Fechar ramos ▴':'Ver por ramo ▾'}</button></div>
     ${q.lab===x.l?`<div id="pt-ramos">${sqPartRamos(x.l,a.k)}</div>`:''}
   </div>`;
-  const sel=`<div class="rx-sel"><label for="pt-alvo">Seguradora</label><select class="inp" id="pt-alvo" data-sq="ralvo">${porP.slice(0,60).map(u=>[u.k,u.n]).sort((x,y)=>x[1].localeCompare(y[1],'pt')).map(([k,n])=>`<option value="${esc(k)}" ${k===a.k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
+  const sel=`<div class="rx-sel"><label for="pt-alvo">Seguradora</label><select class="inp" id="pt-alvo" data-sq="ralvo">${[...porP.slice(0,60),...(porP.indexOf(a)>=60?[a]:[])].map(u=>[u.k,u.n]).sort((x,y)=>x[1].localeCompare(y[1],'pt')).map(([k,n])=>`<option value="${esc(k)}" ${k===a.k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   const soma=xs=>xs.reduce((s,x)=>s+x.ef,0);
   const bloco=(tit,xs,perdeu,vazio)=>`<div class="rx-h3" style="margin-top:16px">${tit}</div>${xs.length?xs.map(x=>item(x,perdeu)).join(''):`<p class="nota">${vazio}</p>`}`;
-  return `<section class="painel"><div class="painel-h"><h2>Onde ganha e perde participação · ${esc(a.n)}</h2>${sel}</div><div class="painel-b">
+  return sqPlacar(a)+`<section class="painel" id="pt-detalhe"><div class="painel-h"><h2>Onde ganha e perde participação · ${esc(a.n)}</h2>${sel}</div><div class="painel-b">
     <p class="pt-leg">No total, ${esc(a.n)} tem <b>${fP(tot.sh,2)}</b> do mercado em ${per}, contra ${fP(tot.sh0,2)} em ${comp} (<b class="${sqCls(tot.d)}">${sqPP(tot.d)}</b>).${perde.length?` As linhas em que perde somam <b class="neg">−${sqRS(Math.abs(soma(perde)))}</b>`:''}${ganha.length?`${perde.length?' e as':' As linhas'} em que ganha somam <b class="pos">+${sqRS(soma(ganha))}</b>`:''}.</p>
     ${bloco('Linhas em que perde',perde,true,'Nenhuma linha com perda de 0,1 p.p. ou mais.')}
     ${bloco('Linhas em que ganha',ganha,false,'Nenhuma linha com ganho de 0,1 p.p. ou mais.')}
@@ -1905,11 +1945,13 @@ function sqDrawProj(){
 
 document.addEventListener('click',e=>{
   if(ST.aba!=='resultados') return;
-  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj],[data-sqlab]'); if(!b) return;
+  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj],[data-sqlab],[data-sqpl],[data-sqquem]'); if(!b) return;
   if(e.target.closest('.info')) return;
   const d=b.dataset, q=S.sq;
   if(d.sqvis) q.vis=d.sqvis;
   else if(d.sqlab) q.lab=q.lab===d.sqlab?'':d.sqlab;
+  else if(d.sqpl) q.pl=d.sqpl;
+  else if(d.sqquem){ q.ralvo=d.sqquem; q.lab=''; render(); document.getElementById('pt-detalhe')?.scrollIntoView({behavior:'smooth'}); return; }
   else if(d.sqniv) q.nivel=d.sqniv;
   else if(d.sqcniv) q.cnivel=d.sqcniv;
   else if(d.sqrniv) q.rnivel=d.sqrniv;
