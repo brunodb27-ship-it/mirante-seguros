@@ -1005,12 +1005,12 @@ let IC=null;
 function carregaThree(){ if(window.THREE) return Promise.resolve(); return carregaThree.p||(carregaThree.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'; s.onload=()=>ok(); s.onerror=er; document.head.appendChild(s); })); }
 function icDestroi(){ if(!IC) return; const c=IC; IC=null; cancelAnimationFrame(c.raf); c.obs&&c.obs.disconnect(); c.ro&&c.ro.disconnect(); c.tira&&c.tira();
   c.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ ['map','emissiveMap'].forEach(k=>m[k]&&m[k].dispose()); m.dispose(); }); });
-  c.renderer.dispose(); try{ c.renderer.forceContextLoss(); }catch{} }
+  c.scene.traverse(o=>{ if(o.isLight&&o.shadow) o.shadow.dispose(); }); c.renderer.dispose(); try{ c.renderer.forceContextLoss(); }catch{} }
 // fachada: grade de janelas, algumas acesas (map) e o que brilha (emissiveMap)
 function icJanelas(T,semente,ambar){
   const C=8,R=16,px=20, cv=document.createElement('canvas'), ce=document.createElement('canvas'); cv.width=ce.width=C*px; cv.height=ce.height=R*px;
   const g=cv.getContext('2d'), e=ce.getContext('2d'); let s=semente*7919+13; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
-  g.fillStyle=ambar?'#3A2A0E':'#0D1B30'; g.fillRect(0,0,cv.width,cv.height); e.fillStyle='#000'; e.fillRect(0,0,ce.width,ce.height);
+  g.fillStyle=ambar?'#7A5C22':'#35548A'; g.fillRect(0,0,cv.width,cv.height); e.fillStyle='#000'; e.fillRect(0,0,ce.width,ce.height);
   for(let r=0;r<R;r++){ const andarApagado=rnd()<.12;
     for(let c=0;c<C;c++){ const x=c*px+3,y=r*px+4,w=px-5,h=px-8, v=rnd(); let cor,em=null;
       if(!andarApagado&&v<.22){ cor=em=ambar?(rnd()<.5?'#FFC24D':'#FFDD8C'):(rnd()<.72?'#FFD58A':'#FFE8BF'); }
@@ -1040,12 +1040,15 @@ function icLetreiro(T,nome,srcs,foco,pronto){
 }
 function icPredio(T,i,h,foco,tex,brilho){
   const g=new T.Group(), w=2.55+(i%3)*.16, d=w*.9, corBorda=foco?0xFFB627:0x86AEF2;
-  const lado=(ww,hh)=>{ const m=tex.map.clone(), e=tex.emis.clone(); m.needsUpdate=e.needsUpdate=true; const rx=Math.max(3,Math.round(ww/.25))/8, ry=Math.max(2,Math.round(hh/.3))/16; m.repeat.set(rx,ry); e.repeat.set(rx,ry);
-    return new T.MeshStandardMaterial({map:m,emissiveMap:e,emissive:0xffffff,emissiveIntensity:foco?1.5:1.2,roughness:.32,metalness:.6}); };
+  // face: 'f' frente (pega o luar), 's' lateral (fica na sombra)
+  const lado=(ww,hh,face='f')=>{ const m=tex.map.clone(), e=tex.emis.clone(); m.needsUpdate=e.needsUpdate=true; const rx=Math.max(3,Math.round(ww/.25))/8, ry=Math.max(2,Math.round(hh/.3))/16; m.repeat.set(rx,ry); e.repeat.set(rx,ry); const sombra=face==='s';
+    return new T.MeshStandardMaterial({map:m,emissiveMap:e,emissive:0xffffff,emissiveIntensity:sombra?(foco?1.2:.6):(foco?1.9:1.26),color:sombra?(foco?0x8A744A:0x38425C):0xffffff,roughness:.42,metalness:.22}); };
   const teto=new T.MeshStandardMaterial({color:foco?0x4A3410:0x15273F,roughness:.85,metalness:.1});
   const liso=new T.MeshStandardMaterial({color:foco?0x6B4A12:0x1C3252,roughness:.5,metalness:.5});
   const borda=o=>{ const l=new T.LineSegments(new T.EdgesGeometry(o.geometry,25),new T.LineBasicMaterial({color:corBorda,transparent:true,opacity:foco?.95:.32})); o.add(l); };
-  const caixa=(ww,hh,dd,y,x=0,z=0,mat)=>{ const s=mat||lado(ww,hh), m=new T.Mesh(new T.BoxGeometry(ww,hh,dd),mat?mat:[s,s,teto,teto,lado(ww,hh),s]); m.position.set(x,y+hh/2,z); borda(m); g.add(m); return m; };
+  // quina da frente com um filete de luz: separa a fachada da lateral e dá volume
+  const quina=(ww,hh,dd,y,x,z)=>{ [[-1,.9],[1,.35]].forEach(([q,op])=>{ const m=new T.Mesh(new T.BoxGeometry(.045,hh,.045),new T.MeshBasicMaterial({color:foco?0xFFE2A0:0xCFE2FF,transparent:true,opacity:op*.8})); m.position.set(x+q*ww/2,y+hh/2,z+dd/2); g.add(m); }); };
+  const caixa=(ww,hh,dd,y,x=0,z=0,mat)=>{ const s=mat||lado(ww,hh,'s'), m=new T.Mesh(new T.BoxGeometry(ww,hh,dd),mat?mat:[s,s,teto,teto,lado(ww,hh),s]); m.position.set(x,y+hh/2,z); borda(m); g.add(m); quina(ww,hh,dd,y,x,z); return m; };
   const faixa=(ww,dd,y)=>{ const m=new T.Mesh(new T.BoxGeometry(ww+.06,.07,dd+.06),new T.MeshBasicMaterial({color:foco?0xFFC24D:0x9CC2FF})); m.position.y=y; g.add(m); };
   let topo=h, tipo=h<2.3?1:[0,3,2,4,1,3,0,4,2,1,3,4][i%12]; if(foco&&h>=2.3) tipo=3;
   if(tipo===0){ const a=h*.6,b=h*.27,c=h*.13; caixa(w,a,d,0); caixa(w*.78,b,d*.78,a); caixa(w*.54,c,d*.54,a+b); faixa(w,d,a); faixa(w*.78,d*.78,a+b);
@@ -1067,7 +1070,31 @@ function icPredio(T,i,h,foco,tex,brilho){
   // base iluminada e reflexo no chão
   const pe=new T.Mesh(new T.BoxGeometry(w+.5,.12,d+.5),new T.MeshStandardMaterial({color:foco?0x5A3F10:0x1A2E4C,roughness:.6,metalness:.3})); pe.position.y=.06; g.add(pe);
   const bl=new T.Sprite(new T.SpriteMaterial({map:foco?brilho.a:brilho.z,blending:T.AdditiveBlending,depthWrite:false,opacity:foco?.7:.42})); bl.scale.set(w*2.3,w*.8,1); bl.position.set(0,.3,d*.62); g.add(bl);
+  g.traverse(o=>{ if(o.isMesh&&o.material&&(Array.isArray(o.material)||o.material.isMeshStandardMaterial)){ o.castShadow=true; o.receiveShadow=true; } });
   g.userData.w=w; g.userData.d=d; g.userData.topo=topo; return g;
+}
+// carro de perfil (a câmera vê de lado): carroceria, vidros, rodas, faróis, lanternas e o facho no asfalto
+function icCarro(T,i,brilho){
+  const g=new T.Group(), cor=[0xD9DEE8,0xC4434B,0x3F7FE0,0x8F98AC,0xF2F4F8][i%5];
+  const forma=pts=>{ const f=new T.Shape(); pts.forEach(([x,y],q)=>q?f.lineTo(x,y):f.moveTo(x,y)); return f; };
+  const corpo=new T.ExtrudeGeometry(forma([[-.76,.14],[-.77,.34],[-.7,.42],[-.47,.45],[-.3,.66],[-.22,.69],[.12,.69],[.22,.65],[.42,.46],[.68,.4],[.76,.32],[.77,.14]]),{depth:.52,bevelEnabled:true,bevelThickness:.04,bevelSize:.025,bevelSegments:2});
+  corpo.translate(0,0,-.26);
+  const lata=new T.Mesh(corpo,new T.MeshStandardMaterial({color:cor,emissive:cor,emissiveIntensity:.16,roughness:.32,metalness:.3})); lata.castShadow=true; g.add(lata);
+  const vidro=new T.MeshBasicMaterial({color:0x14284A}), pneu=new T.MeshBasicMaterial({color:0x04060B}), calota=new T.MeshBasicMaterial({color:0x9AA8C4});
+  [-1,1].forEach(q=>{
+    [[[-.38,.465],[-.24,.63],[-.07,.63],[-.07,.465]],[[-.02,.465],[-.02,.63],[.17,.63],[.34,.465]]].forEach(v=>{ const m=new T.Mesh(new T.ShapeGeometry(forma(v)),vidro); m.position.z=q*.303; if(q<0) m.material=new T.MeshBasicMaterial({color:0x14284A,side:T.BackSide}); g.add(m); });
+    [-.47,.48].forEach(x=>{ const r=new T.Mesh(new T.CylinderGeometry(.15,.15,.1,20),pneu); r.rotation.x=Math.PI/2; r.position.set(x,.15,q*.29); g.add(r);
+      const c=new T.Mesh(new T.CylinderGeometry(.065,.065,.11,14),calota); c.rotation.x=Math.PI/2; c.position.set(x,.15,q*.292); g.add(c); });
+    const farol=new T.Mesh(new T.BoxGeometry(.07,.09,.13),new T.MeshBasicMaterial({color:0xFFF8DA,toneMapped:false})); farol.position.set(.775,.31,q*.19); g.add(farol);
+    const lant=new T.Mesh(new T.BoxGeometry(.05,.08,.13),new T.MeshBasicMaterial({color:0xFF3B30,toneMapped:false})); lant.position.set(-.775,.33,q*.19); g.add(lant);
+  });
+  const luz=(mapa,esc,x,op)=>{ const s=new T.Sprite(new T.SpriteMaterial({map:mapa,blending:T.AdditiveBlending,depthWrite:false,opacity:op})); s.scale.set(esc,esc,1); s.position.set(x,.31,0); g.add(s); };
+  luz(brilho.q,.85,.86,.95); luz(brilho.v,.55,-.84,.85);
+  // facho do farol: triângulo de luz que abre e some no asfalto
+  if(!brilho.facho){ const c=document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d'), gr=x.createLinearGradient(0,0,128,0); gr.addColorStop(0,'rgba(255,236,180,.95)'); gr.addColorStop(1,'rgba(255,236,180,0)'); x.fillStyle=gr; x.filter='blur(3px)';
+    x.beginPath(); x.moveTo(4,24); x.lineTo(124,4); x.lineTo(124,60); x.lineTo(4,40); x.closePath(); x.fill(); brilho.facho=new T.CanvasTexture(c); brilho.facho.colorSpace=T.SRGBColorSpace; }
+  const fx=new T.Mesh(new T.PlaneGeometry(1.9,.95),new T.MeshBasicMaterial({map:brilho.facho,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false})); fx.rotation.x=-Math.PI/2; fx.position.set(1.74,.03,0); g.add(fx);
+  g.scale.setScalar(1.12); return g;
 }
 async function icInicia(lista,f){
   const caixa=$('#ic'), cv=$('#ic-cv'); if(!caixa||!cv) return;
@@ -1080,8 +1107,11 @@ async function icInicia(lista,f){
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.outputColorSpace=T.SRGBColorSpace; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
   const noite=new T.Color(css('--noite')||'#0D1B2A'), scene=new T.Scene(); scene.fog=new T.FogExp2(noite,.0125);
   const cam=new T.PerspectiveCamera(30,1,.1,400);
-  scene.add(new T.HemisphereLight(0x9DBBFF,0x0A1326,1.25)); const lua=new T.DirectionalLight(0xCFE0FF,1.7); lua.position.set(-14,24,18); scene.add(lua);
-  const contra=new T.DirectionalLight(0x6F8DFF,.55); contra.position.set(20,14,-16); scene.add(contra);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+  // luar forte vindo da esquerda (fachadas claras, sombra caindo para a direita) e contraluz azul
+  scene.add(new T.HemisphereLight(0x9DBBFF,0x0A1326,.85)); const lua=new T.DirectionalLight(0xD6E6FF,3.1); lua.position.set(-26,28,20); lua.castShadow=true;
+  { const sc=lua.shadow.camera; sc.left=-36; sc.right=36; sc.top=30; sc.bottom=-20; sc.near=1; sc.far=110; lua.shadow.mapSize.set(2048,2048); lua.shadow.bias=-.0006; lua.shadow.normalBias=.03; lua.shadow.radius=3; } scene.add(lua);
+  const contra=new T.DirectionalLight(0x6F8DFF,1.1); contra.position.set(22,14,-12); scene.add(contra);
   // quem entra: as maiores (menos em tela estreita) + a seguradora em destaque
   const estreito=caixa.clientWidth<700, N=estreito?7:12; let seg=lista.slice(0,N); const fora=!!(f&&!seg.includes(f)); if(fora) seg=seg.concat([f]);
   const max=lista[0].emit||1, HM=12.5, PASSO=3.55, n=seg.length, larg=(n-1)*PASSO+(fora?1.6:0);
@@ -1092,21 +1122,29 @@ async function icInicia(lista,f){
   const cg=document.createElement('canvas'); cg.width=cg.height=512; const gg=cg.getContext('2d'); gg.fillStyle='#0A1628'; gg.fillRect(0,0,512,512); gg.strokeStyle='rgba(130,165,235,.16)'; gg.lineWidth=2;
   for(let i=0;i<=8;i++){ gg.beginPath(); gg.moveTo(i*64,0); gg.lineTo(i*64,512); gg.moveTo(0,i*64); gg.lineTo(512,i*64); gg.stroke(); }
   const tg=new T.CanvasTexture(cg); tg.wrapS=tg.wrapT=T.RepeatWrapping; tg.repeat.set(40,40); tg.colorSpace=T.SRGBColorSpace; tg.anisotropy=8;
-  const chao=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({map:tg,roughness:.9,metalness:.05,color:0xA9BCE0})); chao.rotation.x=-Math.PI/2; scene.add(chao);
-  const av=new T.Mesh(new T.PlaneGeometry(400,2.6),new T.MeshStandardMaterial({color:0x101E36,roughness:.4,metalness:.4})); av.rotation.x=-Math.PI/2; av.position.set(0,.01,4.6); scene.add(av);
-  for(let x=-90;x<90;x+=2.4){ const t=new T.Mesh(new T.PlaneGeometry(1.1,.07),new T.MeshBasicMaterial({color:0xE9D9A6,transparent:true,opacity:.55})); t.rotation.x=-Math.PI/2; t.position.set(x,.02,4.6); scene.add(t); }
+  const chao=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({map:tg,roughness:.9,metalness:.05,color:0xA9BCE0})); chao.rotation.x=-Math.PI/2; chao.receiveShadow=true; scene.add(chao);
+  const AVZ=estreito?11.8:8.6; // em tela estreita a avenida vai mais à frente para não cobrir os nomes
+  const calcada=new T.Mesh(new T.PlaneGeometry(larg+44,AVZ+2.4),new T.MeshStandardMaterial({color:0x1D3258,roughness:.85,metalness:.05})); calcada.rotation.x=-Math.PI/2; calcada.position.set(0,.005,(AVZ-1.9-4.3)/2); calcada.receiveShadow=true; scene.add(calcada);
+  const av=new T.Mesh(new T.PlaneGeometry(400,2.9),new T.MeshStandardMaterial({color:0x17263F,roughness:.55,metalness:.25})); av.rotation.x=-Math.PI/2; av.position.set(0,.01,AVZ); av.receiveShadow=true; scene.add(av);
+  [-1.48,1.48].forEach(q=>{ const m=new T.Mesh(new T.BoxGeometry(400,.07,.09),new T.MeshBasicMaterial({color:0x5C78AE,transparent:true,opacity:.55})); m.position.set(0,.035,AVZ+q); scene.add(m); });
+  for(let x=-90;x<90;x+=2.4){ const t=new T.Mesh(new T.PlaneGeometry(1.1,.07),new T.MeshBasicMaterial({color:0xE9D9A6,transparent:true,opacity:.55})); t.rotation.x=-Math.PI/2; t.position.set(x,.02,AVZ); scene.add(t); }
   // postes de luz na calçada
   { const mp=new T.MeshStandardMaterial({color:0x2A3F60,metalness:.6,roughness:.4});
-    for(let x=-larg/2-10;x<=larg/2+10;x+=PASSO/2){ const p=new T.Mesh(new T.CylinderGeometry(.025,.035,1.1,6),mp); p.position.set(x+PASSO/4,.55,3.05); scene.add(p);
-      const l=new T.Sprite(new T.SpriteMaterial({map:brilho.q,blending:T.AdditiveBlending,depthWrite:false,opacity:.85})); l.scale.set(.75,.75,1); l.position.set(x+PASSO/4,1.12,3.05); scene.add(l);
-      const po=new T.Mesh(new T.CircleGeometry(.95,20),new T.MeshBasicMaterial({map:brilho.q,transparent:true,opacity:.26,blending:T.AdditiveBlending,depthWrite:false})); po.rotation.x=-Math.PI/2; po.position.set(x+PASSO/4,.025,3.2); scene.add(po); } }
-  // carros: pontos de luz passando na avenida
-  const carros=[]; for(let i=0;i<14;i++){ const ida=i%2===0, m=new T.Mesh(new T.BoxGeometry(.5,.1,.16),new T.MeshBasicMaterial({color:ida?0xFFF2C9:0xFF5A4D})); m.position.set(-60+Math.random()*120,.1,ida?5.15:4.05); m.userData.v=(ida?1:-1)*(3.2+Math.random()*2.6); scene.add(m); carros.push(m); }
+    for(let x=-larg/2-10;x<=larg/2+10;x+=PASSO/2){ const p=new T.Mesh(new T.CylinderGeometry(.025,.035,1.1,6),mp); p.position.set(x+PASSO/4,.55,AVZ-1.75); scene.add(p);
+      const l=new T.Sprite(new T.SpriteMaterial({map:brilho.q,blending:T.AdditiveBlending,depthWrite:false,opacity:.85})); l.scale.set(.75,.75,1); l.position.set(x+PASSO/4,1.12,AVZ-1.75); scene.add(l);
+      const po=new T.Mesh(new T.CircleGeometry(.95,20),new T.MeshBasicMaterial({map:brilho.q,transparent:true,opacity:.26,blending:T.AdditiveBlending,depthWrite:false})); po.rotation.x=-Math.PI/2; po.position.set(x+PASSO/4,.025,AVZ-1.6); scene.add(po); } }
+  // carros com farol aceso: ida na faixa da frente, volta na de trás (mesma velocidade por faixa, para não se atravessarem)
+  const carros=[]; for(let i=0;i<14;i++){ const ida=i%2===0, c=icCarro(T,i,brilho); c.position.set(-62+(Math.floor(i/2)+(ida?0:.45))*(124/7),0,AVZ+(ida?.68:-.68)); c.rotation.y=ida?0:Math.PI; c.userData.v=ida?3.6:-4.3; scene.add(c); carros.push(c); }
   // bairro ao fundo: prédios baixos e escuros, só para dar profundidade
   { const geo=new T.BoxGeometry(1,1,1), t0=icJanelas(T,5,false); t0.map.repeat.set(1.5,2.5); t0.emis.repeat.set(1.5,2.5);
-    const mat=new T.MeshStandardMaterial({map:t0.map,emissiveMap:t0.emis,emissive:0xffffff,emissiveIntensity:.34,color:0x5F7396,roughness:.7,metalness:.2}), Q=120, im=new T.InstancedMesh(geo,mat,Q), o=new T.Object3D(); let s=7; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+    const mat=new T.MeshStandardMaterial({map:t0.map,emissiveMap:t0.emis,emissive:0xffffff,emissiveIntensity:.11,color:0x34456A,roughness:.9,metalness:0}), Q=120, im=new T.InstancedMesh(geo,mat,Q), o=new T.Object3D(); let s=7; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
     for(let i=0;i<Q;i++){ const lado=rnd()<.16, x=(rnd()-.5)*(larg+70), z=lado?12+rnd()*8:-9-rnd()*50, hh=(lado?.5:1)+rnd()*rnd()*(lado?1:6.5), ww=1.4+rnd()*2.4;
       if(lado){ o.scale.set(.001,.001,.001); } else o.scale.set(ww,hh,1.4+rnd()*2.4); o.position.set(x,hh/2,z); o.updateMatrix(); im.setMatrixAt(i,o.matrix); } scene.add(im); }
+  // névoa em camadas entre a cidade da frente e a do fundo
+  { const c=document.createElement('canvas'); c.width=4; c.height=128; const g2=c.getContext('2d'), gr=g2.createLinearGradient(0,0,0,128);
+    gr.addColorStop(0,'rgba(64,98,162,0)'); gr.addColorStop(.45,'rgba(64,98,162,.45)'); gr.addColorStop(.78,'rgba(82,120,190,1)'); gr.addColorStop(1,'rgba(82,120,190,0)'); g2.fillStyle=gr; g2.fillRect(0,0,4,128);
+    const nevoa=new T.CanvasTexture(c); nevoa.colorSpace=T.SRGBColorSpace;
+    [[-5,9,.42],[-15,11,.34],[-30,13,.34]].forEach(([z,hh,op])=>{ const m=new T.Mesh(new T.PlaneGeometry(400,hh),new T.MeshBasicMaterial({map:nevoa,transparent:true,opacity:op,depthWrite:false,fog:false,toneMapped:false})); m.position.set(0,hh/2-1.4,z); scene.add(m); }); }
   // os prédios
   const labs=$('#ic-labs'), itens=[], alvos=[];
   seg.forEach((r,i)=>{ const foco=r===f, h=Math.max(1.15,r.emit/max*HM), g=icPredio(T,i,h,foco,foco?txF:tx[i%4],brilho);
@@ -1125,9 +1163,9 @@ async function icInicia(lista,f){
     itens.push({g,r,pct,nm,foco,x,z,t0:120+i*85}); });
   const fi=itens.find(it=>it.foco); if(fi){ const pl=new T.PointLight(0xFFB627,16,9,1.8); pl.position.set(fi.x,fi.g.userData.topo+2.2,fi.z+2.4); scene.add(pl); }
   // câmera: enquadra a cidade inteira; gira um pouco sozinha e com o arrasto
-  const alvo=new T.Vector3(fora?.5:0,HM*.47,0); let az=-.22, azAlvo=-.22, el=.17, dist=40, t0=performance.now(), ult=t0, parado=0;
+  const alvo=new T.Vector3(fora?.5:0,HM*.47,0); let az=-.22, azAlvo=-.22, el=.215, dist=40, t0=performance.now(), ult=t0, parado=0;
   const mede=()=>{ const w=caixa.clientWidth, h=caixa.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
-    const pts=[]; itens.forEach(it=>{ const u=it.g.userData; pts.push([it.x-u.w/2-.9,0,it.z+u.d/2+1.6],[it.x+u.w/2+.9,0,it.z+u.d/2+1.6],[it.x-1.7,u.yTopo+1.5,it.z+u.d*.32],[it.x+1.7,u.yTopo+1.5,it.z+u.d*.32]); });
+    const pts=[]; itens.forEach(it=>{ const u=it.g.userData; pts.push([it.x-u.w/2-.9,0,it.z+u.d/2+1.6],[it.x+u.w/2+.9,0,it.z+u.d/2+1.6],[it.x-1.7,u.yTopo+1.5,it.z+u.d*.32],[it.x+1.7,u.yTopo+1.5,it.z+u.d*.32],[it.x,0,AVZ+1.5]); });
     const cabe=d=>{ let ok=true; for(const a of [-.42,-.22,0]){ cam.position.set(alvo.x+d*Math.sin(a)*Math.cos(el),alvo.y+d*Math.sin(el),alvo.z+d*Math.cos(a)*Math.cos(el)); cam.lookAt(alvo); cam.updateMatrixWorld();
       for(const q of pts){ vq.set(q[0],q[1],q[2]).project(cam); if(Math.abs(vq.x)>.94||vq.y>.8||vq.y<-.9){ ok=false; break; } } if(!ok) break; } return ok; };
     dist=18; while(dist<160&&!cabe(dist)) dist+=1.5; };
