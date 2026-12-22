@@ -431,6 +431,8 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .rx-op h4 i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .rx-op.op h4 i{background:var(--brand)} .rx-op.at h4 i{background:var(--down)} .rx-op.fo h4 i{background:var(--up)}
 .rx-op p{margin:0 0 8px;line-height:1.45;font-size:13.5px} .rx-op p:last-child{margin:0}
+.rx-merc{margin:0 0 4px;padding:9px 14px;border-radius:10px;background:var(--brand-soft);color:var(--ink2);font-size:13.5px}
+.rx-merc b{color:var(--ink)}
 .rx-sel{display:flex;align-items:center;gap:8px;margin-left:auto}
 .rx-sel label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .rx-sel select{max-width:240px}
@@ -1429,12 +1431,12 @@ function vSeguros(){
   const L12=tot.reduce((a,u)=>a+(u.tem12?u.l12:0),0), L120=tot.reduce((a,u)=>a+(u.tem12?u.l120:0),0);
   const pYtd=sqCresc(v[1],v[0]), p12=sqCresc(v[2],v[3]), lYtd=lucro0?(lucro-lucro0)/Math.abs(lucro0):null, l12=L120?(L12-L120)/Math.abs(L120):null;
   const kpis=`<div class="kpis">
-    <div class="kpi"><span class="k">Prêmios ${ytdLab} ${sqInfo('Prêmio emitido de seguros no ano até o último mês divulgado pela SUSEP, sem previdência (VGBL e afins) e sem DPVAT. O número principal compara com o mesmo período do ano anterior; a linha de baixo mostra a tendência de 12 meses contra os 12 meses anteriores.')}</span><span class="v">${sqRS(v[1])}</span><span class="d ${sqCls(pYtd)}">${fP(pYtd,1,true)} contra ${sqAnoComp(D.ses_ate)}</span>${sqTendHTML(pYtd,p12,ok(ipca)?' · IPCA '+fP(ipca,1):'')}</div>
-    <div class="kpi"><span class="k">Lucro líquido ${ytdLabB(D)} ${sqInfo('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba, contra o mesmo período do ano anterior. A linha de baixo compara os últimos 12 meses com os 12 anteriores.')}</span><span class="v">${sqRS(lucro)}</span><span class="d ${sqCls(lYtd)}">${fP(lYtd,1,true)} contra ${sqAnoComp(D.balanco_ate)}</span>${sqTendHTML(lYtd,l12)}</div>
-    <div class="kpi"><span class="k">Previdência ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${sqPct(sqCresc(pv[1],pv[0]))} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
+    <div class="kpi"><span class="k">Prêmios do mercado ${ytdLab} ${sqInfo('Prêmio emitido de seguros no ano até o último mês divulgado pela SUSEP, sem previdência (VGBL e afins) e sem DPVAT. O número principal compara com o mesmo período do ano anterior; a linha de baixo mostra a tendência de 12 meses contra os 12 meses anteriores.')}</span><span class="v">${sqRS(v[1])}</span><span class="d ${sqCls(pYtd)}">${fP(pYtd,1,true)} contra ${sqAnoComp(D.ses_ate)}</span>${sqTendHTML(pYtd,p12,ok(ipca)?' · IPCA '+fP(ipca,1):'')}</div>
+    <div class="kpi"><span class="k">Lucro líquido do mercado ${ytdLabB(D)} ${sqInfo('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba, contra o mesmo período do ano anterior. A linha de baixo compara os últimos 12 meses com os 12 anteriores.')}</span><span class="v">${sqRS(lucro)}</span><span class="d ${sqCls(lYtd)}">${fP(lYtd,1,true)} contra ${sqAnoComp(D.balanco_ate)}</span>${sqTendHTML(lYtd,l12)}</div>
+    <div class="kpi"><span class="k">Previdência do mercado ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${sqPct(sqCresc(pv[1],pv[0]))} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
   </div>`;
   const seg=`<div class="seg" role="group" aria-label="Visão">${[['resumo','Resumo'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
-  const head=`<section class="painel"><div class="painel-h"><h2>Lucro, crescimento e projeções</h2>${seg}</div><div class="painel-b">${kpis}
+  const head=`<section class="painel"><div class="painel-h"><h2>Mercado inteiro: lucro, crescimento e projeções</h2>${seg}</div><div class="painel-b"><p class="rx-merc">Os números deste bloco somam <b>todas as seguradoras</b>. Eles não mudam com a seguradora selecionada.</p>${kpis}
     <p class="nota" style="margin:10px 0 0">Fonte: SUSEP, Sistema de Estatísticas (SES). Prêmios até ${sqMes(D.ses_ate)}, balanços até ${sqMes(D.balanco_ate)}. Valores em R$ mil. Atualizado em ${esc(new Date(D.atualizado).toLocaleDateString('pt-BR'))}.</p></div></section>`;
   return head+(q.vis==='resumo'?sqVResumo():q.vis==='lucro'?sqVLucro():q.vis==='cresc'?sqVCresc():sqVProj());
 }
