@@ -1526,10 +1526,11 @@ const sqRS=v=>ok(v)?sqFB(v*1000):'—';
 function sqPrepara(D){
   D.gnome={}; D.grupos.forEach(([g,n])=>D.gnome[g]=n);
   D.lnome={}; D.linhas.forEach(([l,n])=>D.lnome[l]=n);
+  D.lnome.pessoas=COMPOSTAS.pessoas.nome;
   D.mb=+String(D.balanco_ate||D.ses_ate).slice(4);
 }
 // linhas que entram no filtro: '' = seguros sem previdência; 'tudo' = com previdência; ou uma linha
-function sqLinhasDe(f){ const D=S.seg; return f==='tudo'?D.linhas.map(x=>x[0]):f?[f]:D.linhas.map(x=>x[0]).filter(l=>l!=='prev'); }
+function sqLinhasDe(f){ const D=S.seg; return f==='pessoas'?COMPOSTAS.pessoas.ids:f==='tudo'?D.linhas.map(x=>x[0]):f?[f]:D.linhas.map(x=>x[0]).filter(l=>l!=='prev'); }
 function sqVetor(c,f){ const v=sqZ(); if(!c.e) return v; for(const l of sqLinhasDe(f)) sqAdd(v,c.e[l]); return v; }
 // agrega empresas em grupos (ou devolve as próprias empresas)
 function sqUnidades(nivel,f){
@@ -1692,7 +1693,7 @@ function sqPlacar(a){
   const D=S.seg, q=S.sq, comp=sqAnoComp(D.ses_ate), per=`jan–${sqMes(D.ses_ate)}`;
   const curto={ap:'Acidentes pessoais',riscos_fin:'Garantia',prestamista:'Prestamista'};
   const ramos=D.linhas.map(x=>x[0]).filter(l=>l!=='prev').map(l=>({l,m:sqUnidades('grupo',l).reduce((s,u)=>s+u.v[1],0)})).filter(x=>x.m>=1e5).sort((x,y)=>y.m-x.m);
-  const l=ramos.some(x=>x.l===q.pl)?q.pl:'tot';
+  const l=q.pl==='pessoas'||ramos.some(x=>x.l===q.pl)?q.pl:'tot';
   const U=sqUnidades('grupo',l==='tot'?'':l), T=U.reduce((s,u)=>sqAdd(s,u.v),sqZ());
   const sh=(u,i)=>T[i]>0?u.v[i]/T[i]:0;
   const L=U.filter(u=>u.v[0]>0||u.v[1]>0).map(u=>({k:u.k,n:u.n,s:sh(u,1),s0:sh(u,0),d:sh(u,1)-sh(u,0),d12:sh(u,2)-sh(u,3),ativa:u.v[1]>0}));
@@ -1706,8 +1707,9 @@ function sqPlacar(a){
     return `<div class="pl-lado"><h3><i style="background:var(--${up?'up':'down'})"></i>${tit} · ${xs.length}</h3>${top||'<p class="nota">Nenhuma.</p>'}${i>=8?lin(xs[i],i+1,up):''}</div>`; };
   const nomeRamo=l==='tot'?'todos os ramos':(curto[l]||D.lnome[l]).toLowerCase();
   return `<section class="painel"><div class="painel-h"><h2>Quem está ganhando e quem está perdendo</h2><p class="nota" style="margin:0">participação em ${esc(nomeRamo)} · ${per} contra ${comp}</p></div><div class="painel-b">
-    <div class="pl-chips" role="group" aria-label="Ramo">${[{l:'tot'},...ramos].map(x=>`<button data-sqpl="${x.l}" aria-pressed="${x.l===l}">${x.l==='tot'?'Todos os ramos':esc(curto[x.l]||D.lnome[x.l])}</button>`).join('')}</div>
+    <div class="pl-chips" role="group" aria-label="Ramo">${[{l:'tot'},{l:'pessoas'},...ramos].map(x=>`<button data-sqpl="${x.l}" aria-pressed="${x.l===l}">${x.l==='tot'?'Todos os ramos':esc(curto[x.l]||D.lnome[x.l])}</button>`).join('')}</div>
     <div class="rx-cols">${lado('Ganhando',gan,true)}${lado('Perdendo',per_,false)}</div>
+    ${L.filter(x=>x.k===a.k&&Math.abs(x.d)<0.00005).map(x=>`<p class="nota" style="margin:10px 0 0"><b>${esc(x.n)}</b> ficou estável: ${fP(x.s0,2)} → ${fP(x.s,2)}.</p>`).join('')}
     <p class="nota" style="margin:10px 0 0">Toque numa seguradora para ver, logo abaixo, os ramos em que ela ganha e perde. Barra e variação em pontos de participação; o valor em R$ é essa variação aplicada ao prêmio do ramo no ano. Não mostra para onde cada cliente foi.</p>
   </div></section>`;
 }
@@ -1807,7 +1809,7 @@ function sqVLucro(){
 // ---------- crescimento
 function sqVCresc(){
   const D=S.seg, q=S.sq;
-  const opts=`<option value="" ${!q.linha?'selected':''}>Seguros (sem previdência)</option><option value="tudo" ${q.linha==='tudo'?'selected':''}>Tudo, com previdência</option>${D.linhas.map(([l,n])=>`<option value="${l}" ${q.linha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
+  const opts=`<option value="" ${!q.linha?'selected':''}>Seguros (sem previdência)</option><option value="tudo" ${q.linha==='tudo'?'selected':''}>Tudo, com previdência</option>${[['pessoas',D.lnome.pessoas],...D.linhas].map(([l,n])=>`<option value="${l}" ${q.linha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
   const ytd=q.base==='ytd', i1=ytd?1:2, i0=ytd?0:3;
   const per=ytd?`jan–${sqMes(D.ses_ate)} contra jan–${sqMesAno(D.ses_ate,1)}`:`12 meses até ${sqMes(D.ses_ate)} contra os 12 meses anteriores`;
   // empresas / grupos
@@ -1867,22 +1869,22 @@ function sqTabRamos(){
   if(q.rnivel==='linhas'){
     rows=D.linhas.map(([l,n])=>{ const v=sqZ(); let g=0,s=0,k=0; for(const r of D.ramos) if(r[2]===l){ sqAdd(v,r[3]); g+=r[4]; s+=r[5]; k++; } return {n,v,g,s,id:l,k}; }).filter(x=>x.v[2]>0);
   }else{
-    rows=D.ramos.filter(r=>!q.rlinha||r[2]===q.rlinha).map(r=>({n:r[1],sub:D.lnome[r[2]]||'',v:r[3],g:r[4],s:r[5],id:'r:'+r[0],nc:r[6]})).filter(x=>x.v[2]>0).slice(0,q.rlinha?999:60);
+    rows=D.ramos.filter(r=>!q.rlinha||sqLinhasDe(q.rlinha).includes(r[2])).map(r=>({n:r[1],sub:D.lnome[r[2]]||'',v:r[3],g:r[4],s:r[5],id:'r:'+r[0],nc:r[6]})).filter(x=>x.v[2]>0).slice(0,q.rlinha?999:60);
   }
   const semPrev=rows.filter(x=>x.id!=='prev'); const T=semPrev.reduce((a,x)=>sqAdd(a,x.v),sqZ());
-  const linhaOpts=`<option value="">Todas as linhas</option>${D.linhas.map(([l,n])=>`<option value="${l}" ${q.rlinha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
+  const linhaOpts=`<option value="">Todas as linhas</option>${[['pessoas',D.lnome.pessoas],...D.linhas].map(([l,n])=>`<option value="${l}" ${q.rlinha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
   return `<section class="painel"><div class="painel-h"><h2>Crescimento por ${q.rnivel==='linhas'?'linha de negócio':'ramo'}</h2>
     <div class="seg" role="group" aria-label="Detalhe">${[['linhas','Linhas'],['ramos','Ramos']].map(([k,l])=>`<button data-sqrniv="${k}" aria-pressed="${q.rnivel===k}">${l}</button>`).join('')}</div></div>
     ${q.rnivel==='ramos'?`<div class="painel-b filters"><div class="f" style="grid-column:span 2"><label for="sq-rlinha">Linha</label><select class="inp" id="sq-rlinha" data-sq="rlinha">${linhaOpts}</select></div></div>`:''}
     <div class="tab-wrap"><table><thead><tr><th class="l">${q.rnivel==='linhas'?'Linha':'Ramo'}</th><th>Prêmio jan–${sqMes(D.ses_ate)}</th><th>No ano</th><th>12 meses</th><th>Em 12 meses</th><th>CAGR 3 anos</th><th>CAGR 5 anos</th><th>Sinistralidade 12m</th><th>Participação ${sqInfo('Participação no prêmio dos últimos 12 meses, sem previdência.')}</th></tr></thead>
-    <tbody>${rows.map(x=>`<tr data-sqproj="${esc(x.id)}"><td class="l"><b>${esc(x.n)}</b>${x.sub&&!q.rlinha?`<div class="co">${esc(x.sub)}</div>`:''}${x.nc?`<div class="co">${x.nc} empresas</div>`:''}</td><td class="hl">${sqMil(x.v[1])}</td><td class="${sqCls(sqCresc(x.v[1],x.v[0]))}">${fP(sqCresc(x.v[1],x.v[0]),1,true)}</td><td>${sqMil(x.v[2])}</td><td class="${sqCls(sqCresc(x.v[2],x.v[3]))}">${fP(sqCresc(x.v[2],x.v[3]),1,true)}</td><td class="${sqCls(sqCagr(x.v[2],x.v[5],3))}">${fP(sqCagr(x.v[2],x.v[5],3),1,true)}</td><td class="${sqCls(sqCagr(x.v[2],x.v[7],5))}">${fP(sqCagr(x.v[2],x.v[7],5),1,true)}</td><td>${x.g>0?fP(x.s/x.g,0):'—'}</td><td>${x.id==='prev'?'—':fP(T[2]?x.v[2]/T[2]:null,1)}</td></tr>`).join('')}</tbody></table></div>
+    <tbody>${rows.map(x=>`<tr data-sqproj="${esc(x.id)}"><td class="l"><b>${esc(x.n)}</b>${x.sub&&(!q.rlinha||q.rlinha==='pessoas')?`<div class="co">${esc(x.sub)}</div>`:''}${x.nc?`<div class="co">${x.nc} empresas</div>`:''}</td><td class="hl">${sqMil(x.v[1])}</td><td class="${sqCls(sqCresc(x.v[1],x.v[0]))}">${fP(sqCresc(x.v[1],x.v[0]),1,true)}</td><td>${sqMil(x.v[2])}</td><td class="${sqCls(sqCresc(x.v[2],x.v[3]))}">${fP(sqCresc(x.v[2],x.v[3]),1,true)}</td><td class="${sqCls(sqCagr(x.v[2],x.v[5],3))}">${fP(sqCagr(x.v[2],x.v[5],3),1,true)}</td><td class="${sqCls(sqCagr(x.v[2],x.v[7],5))}">${fP(sqCagr(x.v[2],x.v[7],5),1,true)}</td><td>${x.g>0?fP(x.s/x.g,0):'—'}</td><td>${x.id==='prev'?'—':fP(T[2]?x.v[2]/T[2]:null,1)}</td></tr>`).join('')}</tbody></table></div>
     <p class="nota" style="padding:0 16px 14px">Prêmio emitido em R$ mil. DPVAT fica de fora. Previdência (VGBL e afins) aparece à parte e não entra na participação. ${q.rnivel==='ramos'&&!q.rlinha?'Mostrando os 60 maiores ramos; escolha uma linha para ver todos dela. ':''}Clique numa linha da tabela para projetar.</p></section>`;
 }
 
 // ---------- projeções
 function sqAlvos(){
   const D=S.seg, q=S.sq;
-  if(q.esc==='mercado') return [['','Seguros (sem previdência)'],['tudo','Tudo, com previdência'],...D.linhas];
+  if(q.esc==='mercado') return [['','Seguros (sem previdência)'],['tudo','Tudo, com previdência'],['pessoas',D.lnome.pessoas],...D.linhas];
   if(q.esc==='ramo') return D.ramos.filter(r=>r[3][2]>0).slice(0,120).map(r=>[r[0],r[1]+' ('+(D.lnome[r[2]]||'')+')']);
   return sqUnidades('grupo','').filter(u=>u.v[2]>0).sort((a,b)=>b.v[2]-a.v[2]).map(u=>[u.k,u.n]);
 }
