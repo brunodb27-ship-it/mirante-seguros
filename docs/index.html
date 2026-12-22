@@ -438,6 +438,19 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .rx-op p{margin:0 0 8px;line-height:1.45;font-size:13.5px} .rx-op p:last-child{margin:0}
 .rx-merc{margin:0 0 4px;padding:9px 14px;border-radius:10px;background:var(--brand-soft);color:var(--ink2);font-size:13.5px}
 .rx-merc b{color:var(--ink)}
+.pt-leg{margin:0 0 12px;line-height:1.5;font-size:13.5px}
+.pt-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);margin-bottom:10px}
+.pt-top{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(170px,1.2fr) minmax(130px,.9fr);gap:10px 16px;align-items:center}
+.pt-top h4{margin:0;font-size:15px}
+.pt-top small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.pt-num{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.pt-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.pt-bar i{display:block;height:100%;border-radius:4px}
+.pt-outro{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.pt-outro span.r{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+.pt-chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;max-width:100%}
+.pt-mais{margin-left:auto;background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:3px 0}
+@media (max-width:720px){.pt-top{grid-template-columns:minmax(0,1fr)}}
 .rx-sel{display:flex;align-items:center;gap:8px;margin-left:auto}
 .rx-sel label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .rx-sel select{max-width:240px}
@@ -1386,7 +1399,7 @@ function vResultados(){
 // Dados de docs/data/seguros.json, gerados por pipeline/seguros.py a partir do SES da SUSEP.
 // Prêmios e lucros em R$ mil. Vetor de prêmio por linha: [ytd0, ytd, t0, t1, ... t5]
 // (ytd0 = mesmo período do ano anterior; t0 = últimos 12 meses; t1 = os 12 meses de um ano antes; ...)
-const S={seg:null,segErr:'',macro:null,sq:{vis:'resumo',ralvo:'',nivel:'grupo',top:'50',ord:'l',dir:-1,q:'',linha:'',base:'ytd',cnivel:'grupo',csort:'p',cdir:-1,ctop:'50',rnivel:'linhas',rlinha:'',esc:'mercado',alvo:'',anos:'5',man:'8'}};
+const S={seg:null,segErr:'',macro:null,sq:{vis:'resumo',ralvo:'',nivel:'grupo',top:'50',ord:'l',dir:-1,q:'',linha:'',base:'ytd',cnivel:'grupo',csort:'p',cdir:-1,ctop:'50',rnivel:'linhas',rlinha:'',esc:'mercado',alvo:'',anos:'5',man:'8',lab:''}};
 async function loadSeg(){
   try{ S.seg=await getJSON('data/seguros.json'); sqPrepara(S.seg); S.macro={ipca:S.seg.ipca||null}; }catch(e){ S.segErr='Os dados do mercado segurador ainda não foram gerados. Eles aparecem depois da próxima rodada do robô da SUSEP.'; }
   if(ST.aba==='resultados') render();
@@ -1448,10 +1461,10 @@ function vSeguros(){
     <div class="kpi"><span class="k">Lucro líquido do mercado ${ytdLabB(D)} ${sqInfo('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba, contra o mesmo período do ano anterior. A linha de baixo compara os últimos 12 meses com os 12 anteriores.')}</span><span class="v">${sqRS(lucro)}</span><span class="d ${sqCls(lYtd)}">${fP(lYtd,1,true)} contra ${sqAnoComp(D.balanco_ate)}</span>${sqTendHTML(lYtd,l12)}</div>
     <div class="kpi"><span class="k">Previdência do mercado ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${sqPct(sqCresc(pv[1],pv[0]))} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
   </div>`;
-  const seg=`<div class="seg" role="group" aria-label="Visão">${[['resumo','Resumo'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Visão">${[['resumo','Resumo'],['part','Participação'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
   const head=`<section class="painel"><div class="painel-h"><h2>Mercado inteiro: lucro, crescimento e projeções</h2>${seg}</div><div class="painel-b"><p class="rx-merc">Os números deste bloco somam <b>todas as seguradoras</b>. Eles não mudam com a seguradora selecionada.</p>${kpis}
     <p class="nota" style="margin:10px 0 0">Fonte: SUSEP, Sistema de Estatísticas (SES). Prêmios até ${sqMes(D.ses_ate)}, balanços até ${sqMes(D.balanco_ate)}. Valores em R$ mil. Atualizado em ${esc(new Date(D.atualizado).toLocaleDateString('pt-BR'))}.</p></div></section>`;
-  return head+(q.vis==='resumo'?sqVResumo():q.vis==='lucro'?sqVLucro():q.vis==='cresc'?sqVCresc():sqVProj());
+  return head+(q.vis==='resumo'?sqVResumo():q.vis==='part'?sqVPart():q.vis==='lucro'?sqVLucro():q.vis==='cresc'?sqVCresc():sqVProj());
 }
 function sqIpca12(ym){
   const ip=S.macro&&S.macro.ipca; if(!ip||!ym) return null;
@@ -1562,6 +1575,67 @@ function sqVResumo(){
     <div class="rx-cols">${tabGP(gan,'Ganham')}${tabGP(per,'Perdem')}</div>
     <p class="nota" style="margin:12px 0 0">Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–${sqMes(D.ses_ate)} contra ${comp}). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até ${sqMes(D.balanco_ate)}; o ROE é anualizado.</p>
    </div></section>`;
+}
+
+// ---------- participação: onde a seguradora perde e ganha espaço, e quem está do outro lado
+function sqVPart(){
+  const D=S.seg, q=S.sq, comp=sqAnoComp(D.ses_ate), per=`jan–${sqMes(D.ses_ate)}`;
+  const U=sqUnidades('grupo',''), porP=U.filter(u=>u.v[1]>0).sort((a,b)=>b.v[1]-a.v[1]);
+  const fk=q.ralvo||sqFocoK(); const a=U.find(u=>u.k===fk&&u.v[1]>0)||porP[0];
+  const calc=l=>{
+    const Ul=sqUnidades('grupo',l), T=Ul.reduce((s,u)=>sqAdd(s,u.v),sqZ());
+    const sh=(u,i)=>T[i]>0?u.v[i]/T[i]:0;
+    const eu=Ul.find(u=>u.k===a.k)||{v:sqZ()};
+    const x={l,n:l?D.lnome[l]:'Todas as linhas juntas',m:T[1],p:eu.v[1],p0:eu.v[0],sh:sh(eu,1),sh0:sh(eu,0),d:sh(eu,1)-sh(eu,0),d12:sh(eu,2)-sh(eu,3),cr:sqCresc(eu.v[1],eu.v[0]),mcr:sqCresc(T[1],T[0])};
+    x.ef=x.d*x.m;
+    const outros=Ul.filter(u=>u.k!==a.k).map(u=>({n:u.n,d:sh(u,1)-sh(u,0),d12:sh(u,2)-sh(u,3)}));
+    x.ganham=outros.filter(o=>o.d>=0.001).sort((i,j)=>j.d-i.d).slice(0,4);
+    x.perdem=outros.filter(o=>o.d<=-0.001).sort((i,j)=>i.d-j.d).slice(0,4);
+    return x;
+  };
+  const L=D.linhas.map(x=>x[0]).filter(l=>l!=='prev').map(calc).filter(x=>x.m>=1e5&&(x.p>0||x.p0>0));
+  const tot=calc('');
+  const perde=L.filter(x=>x.d<=-0.001).sort((i,j)=>i.ef-j.ef), ganha=L.filter(x=>x.d>=0.001).sort((i,j)=>j.ef-i.ef), estavel=L.filter(x=>Math.abs(x.d)<0.001);
+  const maxEf=Math.max(1,...L.map(x=>Math.abs(x.ef)));
+  const chips=xs=>xs.map(o=>`<span class="pt-chip" title="12 meses: ${sqPP(o.d12)}"><b>${esc(o.n)}</b> <span class="${sqCls(o.d)}">${sqPP(o.d)}</span></span>`).join('');
+  const item=(x,perdeu)=>`<div class="pt-item">
+    <div class="pt-top">
+     <div><h4>${esc(x.n)}</h4><small>prêmio ${sqRS(x.p)} · ${sqPct(x.cr)} contra ${sqPct(x.mcr)} do mercado</small></div>
+     <div><span class="pt-num ${sqCls(x.d)}">${sqPP(x.d)}</span><small>${fP(x.sh0,2)} → <b>${fP(x.sh,2)}</b> do mercado · 12 meses ${sqPP(x.d12)}</small></div>
+     <div><b class="${sqCls(x.ef)}">${x.ef<0?'−':'+'}${sqRS(Math.abs(x.ef))}</b><small>efeito da mudança de fatia no ano</small><div class="pt-bar"><i style="width:${(Math.abs(x.ef)/maxEf*100).toFixed(0)}%;background:var(--${x.ef<0?'down':'up'})"></i></div></div>
+    </div>
+    <div class="pt-outro"><span class="r">${perdeu?'Quem ganhou espaço':'Quem perdeu espaço'}</span>${chips(perdeu?x.ganham:x.perdem)||'<span class="nota">ninguém com 0,1 p.p. ou mais</span>'}<button class="pt-mais" data-sqlab="${x.l}" aria-expanded="${q.lab===x.l}">${q.lab===x.l?'Fechar ramos ▴':'Ver por ramo ▾'}</button></div>
+    ${q.lab===x.l?`<div id="pt-ramos">${sqPartRamos(x.l,a.k)}</div>`:''}
+  </div>`;
+  const sel=`<div class="rx-sel"><label for="pt-alvo">Seguradora</label><select class="inp" id="pt-alvo" data-sq="ralvo">${porP.slice(0,60).map(u=>[u.k,u.n]).sort((x,y)=>x[1].localeCompare(y[1],'pt')).map(([k,n])=>`<option value="${esc(k)}" ${k===a.k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
+  const soma=xs=>xs.reduce((s,x)=>s+x.ef,0);
+  const bloco=(tit,xs,perdeu,vazio)=>`<div class="rx-h3" style="margin-top:16px">${tit}</div>${xs.length?xs.map(x=>item(x,perdeu)).join(''):`<p class="nota">${vazio}</p>`}`;
+  return `<section class="painel"><div class="painel-h"><h2>Onde ganha e perde participação · ${esc(a.n)}</h2>${sel}</div><div class="painel-b">
+    <p class="pt-leg">No total, ${esc(a.n)} tem <b>${fP(tot.sh,2)}</b> do mercado em ${per}, contra ${fP(tot.sh0,2)} em ${comp} (<b class="${sqCls(tot.d)}">${sqPP(tot.d)}</b>).${perde.length?` As linhas em que perde somam <b class="neg">−${sqRS(Math.abs(soma(perde)))}</b>`:''}${ganha.length?`${perde.length?' e as':' As linhas'} em que ganha somam <b class="pos">+${sqRS(soma(ganha))}</b>`:''}.</p>
+    ${bloco('Linhas em que perde',perde,true,'Nenhuma linha com perda de 0,1 p.p. ou mais.')}
+    ${bloco('Linhas em que ganha',ganha,false,'Nenhuma linha com ganho de 0,1 p.p. ou mais.')}
+    ${estavel.length?`<p class="nota" style="margin:8px 0 0">Estáveis (menos de 0,1 p.p.): ${estavel.map(x=>`${esc(x.n)} (${sqPP(x.d)})`).join(', ')}.</p>`:''}
+    <p class="nota" style="margin:12px 0 0"><b>Como ler:</b> é uma relação entre participações no mesmo período, não a prova de que um cliente saiu de uma seguradora e foi para outra. O efeito em R$ é a variação da fatia multiplicada pelo prêmio da linha no ano. Prêmio emitido, ${per} contra ${comp}; a tendência compara os últimos 12 meses com os 12 anteriores. Grupos como a SUSEP informa hoje. Previdência (VGBL e PGBL) não entra nesta conta.</p>
+  </div></section>`;
+}
+// ramos de uma linha, para a seguradora escolhida (lê o arquivo da linha só quando a pessoa abre)
+const sqRR={};
+function sqPartRamos(l,gk){
+  if(!sqRR[l]){ sqRR[l]={}; linhaRows(l).then(rows=>{ sqRR[l].rows=rows; if(ST.aba==='resultados') render(); }); }
+  if(!sqRR[l].rows) return '<p class="nota" style="margin:10px 0 0">Carregando os ramos…</p>';
+  const Md=D.meta, D2=S.seg, ms=Md.meses, ult=ms[ms.length-1];
+  const k=ms.map(x=>x.slice(0,4)===ult.slice(0,4)?1:(+x.slice(0,4)===+ult.slice(0,4)-1&&x.slice(4)<=ult.slice(4))?0:null);
+  const R=new Map();
+  for(const r of sqRR[l].rows){ const j=k[r[0]]; if(j===null) continue;
+    let x=R.get(r[2]); if(!x){ x={T:[0,0],g:new Map()}; R.set(r[2],x); }
+    x.T[j]+=r[3]; const g=Md.grupos[Md.cias[r[1]][2]][0]; let v=x.g.get(g); if(!v){ v=[0,0]; x.g.set(g,v); } v[j]+=r[3]; }
+  const linhas=[...R].map(([ri,x])=>{ const eu=x.g.get(gk)||[0,0], sh=(v,j)=>x.T[j]>0?v[j]/x.T[j]:0, d=sh(eu,1)-sh(eu,0);
+    const outros=[...x.g].filter(([g])=>g!==gk).map(([g,v])=>({n:D2.gnome[g]||g,d:sh(v,1)-sh(v,0)})).sort((i,j)=>d<0?j.d-i.d:i.d-j.d).filter(o=>d<0?o.d>0:o.d<0).slice(0,2);
+    return {n:Md.ramos[ri][1],p:eu[1],p0:eu[0],s0:sh(eu,0),s:sh(eu,1),d,ef:d*x.T[1],ok:x.T[0]>0&&x.T[1]>=1e4,outros}; })
+    .filter(x=>x.ok&&(Math.abs(x.p)>=500||Math.abs(x.p0)>=500)).sort((i,j)=>i.ef-j.ef);
+  if(!linhas.length) return '<p class="nota" style="margin:10px 0 0">Sem ramos com volume para mostrar.</p>';
+  return `<div class="tab-wrap" style="margin-top:10px"><table><thead><tr><th class="l">Ramo</th><th>Prêmio (R$ mil)</th><th>Participação antes</th><th>Agora</th><th>Variação</th><th>Efeito (R$ mil)</th><th class="l">Do outro lado</th></tr></thead><tbody>${linhas.map(x=>`<tr><td class="l"><b>${esc(x.n)}</b></td><td>${sqMil(x.p)}</td><td>${fP(x.s0,2)}</td><td>${fP(x.s,2)}</td><td class="${sqCls(x.d)}">${sqPP(x.d)}</td><td class="${sqCls(x.ef)}">${sqMil(x.ef)}</td><td class="l">${x.outros.map(o=>`${esc(o.n)} <span class="${sqCls(o.d)}">${sqPP(o.d)}</span>`).join(' · ')||'—'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="nota" style="margin:8px 0 0">Uma seguradora pode mudar a forma de dividir o prêmio entre ramos da mesma linha. Antes de concluir, compare com o total da linha.</p>`;
 }
 
 // ---------- lucro (ranking no formato da Siscorp)
@@ -1737,10 +1811,11 @@ function sqDrawProj(){
 
 document.addEventListener('click',e=>{
   if(ST.aba!=='resultados') return;
-  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj]'); if(!b) return;
+  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj],[data-sqlab]'); if(!b) return;
   if(e.target.closest('.info')) return;
   const d=b.dataset, q=S.sq;
   if(d.sqvis) q.vis=d.sqvis;
+  else if(d.sqlab) q.lab=q.lab===d.sqlab?'':d.sqlab;
   else if(d.sqniv) q.nivel=d.sqniv;
   else if(d.sqcniv) q.cnivel=d.sqcniv;
   else if(d.sqrniv) q.rnivel=d.sqrniv;
