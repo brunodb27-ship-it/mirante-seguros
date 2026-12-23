@@ -187,6 +187,9 @@ def processar_ses(caminho):
         raise SystemExit("Colunas ausentes em Ses_seguros.csv: " + ", ".join(falta) + " | colunas: " + ", ".join(cab))
     im, ie, ira = cab.index("damesano"), cab.index("coenti"), cab.index("coramo")
     idx = [cab.index(v) for v in MEDIDAS.values()]
+    # prêmio dos seguros em regime de capitalização (ex.: vida inteira): coluna à parte, somada ao emitido.
+    # VGBL e afins têm os ramos retirados depois (FORA), então não entram por aqui.
+    icap = cab.index("premio_emitido_cap") if "premio_emitido_cap" in cab else None
     ag = defaultdict(lambda: [0.0] * len(idx))
     n = 0
     for r in rd:
@@ -198,6 +201,8 @@ def processar_ses(caminho):
             a = ag[(m, r[ie].strip(), r[ira].strip())]
             for j, i in enumerate(idx):
                 a[j] += num(r[i])
+            if icap is not None:
+                a[0] += num(r[icap])
         except IndexError:
             continue
     log(f"Ses_seguros: {n:,} linhas, {len(ag):,} combinações")
