@@ -21,11 +21,19 @@ def num(s):
     return float(s)
 
 
-r = subprocess.run(["curl", "-sS", "--retry", "4", "--retry-delay", "30", "--retry-all-errors", "--max-time", "900",
-                    "-A", "Mozilla/5.0 (painel-seguradoras; dados publicos SES/SUSEP)", "-o", ZIP, URL])
-if r.returncode or not os.path.exists(ZIP) or not zipfile.is_zipfile(ZIP):
-    p("FALHA", "SUSEP fora do ar", r.returncode)
-    sys.exit(0)
+import time
+inicio = time.time()
+while True:
+    r = subprocess.run(["curl", "-sS", "--max-time", "900", "-A", "Mozilla/5.0 (painel-seguradoras; dados publicos SES/SUSEP)", "-o", ZIP, URL])
+    if not r.returncode and os.path.exists(ZIP) and zipfile.is_zipfile(ZIP):
+        break
+    tam = os.path.getsize(ZIP) if os.path.exists(ZIP) else 0
+    ini = open(ZIP, "rb").read(120) if tam else b""
+    p("TENTATIVA", r.returncode, tam, ini)
+    if time.time() - inicio > 2400:
+        p("FALHA", "SUSEP fora do ar")
+        sys.exit(0)
+    time.sleep(240)
 zf = zipfile.ZipFile(ZIP)
 
 
