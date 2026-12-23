@@ -20,7 +20,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "docs" / "data"
 URL_SES = "https://www2.susep.gov.br/redarq.asp?arq=BaseCompleta.zip"
 DESDE = "201901"
-DIAS_TOLERANCIA = 10   # a SUSEP atualiza por semana: fora do ar só vira erro se a nossa base passar disso
+DIAS_TOLERANCIA = 5    # a SUSEP atualiza por semana: fora do ar só vira erro se a nossa base passar disso
 UA = {"User-Agent": "Mozilla/5.0 (painel-seguradoras; dados publicos SES/SUSEP)"}
 
 # medidas de Ses_seguros.csv que o painel usa (em R$)
@@ -378,7 +378,7 @@ def idade_base(meta):
     except (TypeError, KeyError, ValueError):
         return None
     hoje = datetime.now(timezone(timedelta(hours=-3))).replace(tzinfo=None)
-    return (hoje - gravada).days
+    return (hoje - gravada).total_seconds() / 86400
 
 
 # ---------------------------------------------------------------- notícias
@@ -515,7 +515,7 @@ def main():
         dias = idade_base(meta)
         if dias is not None and dias <= DIAS_TOLERANCIA:
             # a base gravada ainda é recente: a rodada passa, só com um aviso na página da execução
-            print(f"::warning::SUSEP fora do ar. Base de {dias} dia(s) atrás mantida; tento de novo na próxima rodada.", flush=True)
+            print(f"::warning::SUSEP fora do ar. Base de {dias:.1f} dia(s) atrás mantida; tento de novo na próxima rodada.", flush=True)
             return
         # base velha: avisa o workflow para gravar o que deu certo; sai com erro para o GitHub continuar mandando o e-mail
         saida = os.environ.get("GITHUB_OUTPUT")
