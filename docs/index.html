@@ -546,7 +546,7 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
 .palco{border:1px solid rgba(160,205,215,.35);transition:border-color .2s}
 .palco:hover{border-color:rgba(160,205,215,.65)}
 /* filtros gerais dos dados (capitalização e bancos) */
-.filtros-base{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:10px;font-size:13px;color:var(--ink2)}
+.filtros-base{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-top:0;padding-bottom:9px;font-size:12.5px;color:var(--ink2)}
 .filtros-base .fb-rot{color:var(--muted)}
 .filtros-base label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .filtros-base input{accent-color:var(--focus);width:15px;height:15px;margin:0}
@@ -570,12 +570,13 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
     <div class="foco-sel" title="A seguradora em destaque em todas as telas"><span class="pin"></span><label for="foco">Em destaque</label><select id="foco"></select></div>
     <button class="ib" id="tema" type="button" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
-</div></header>
+</div>
 <div class="wrap filtros-base" id="filtros-base">
   <span class="fb-rot">Filtros:</span>
   <label><input type="checkbox" id="f-cap"> Contar prêmio de capitalização</label>
   <label title="Seguradoras ligadas a Banco do Brasil, Itaú, Bradesco, Caixa e Santander"><input type="checkbox" id="f-bancos"> Mostrar seguradoras de bancos</label>
 </div>
+</header>
 <main class="wrap" id="app"><div class="carregando">Carregando os dados da SUSEP…</div></main>
 <footer class="wrap" id="rodape"></footer>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
