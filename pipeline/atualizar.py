@@ -187,10 +187,10 @@ def processar_ses(caminho):
         raise SystemExit("Colunas ausentes em Ses_seguros.csv: " + ", ".join(falta) + " | colunas: " + ", ".join(cab))
     im, ie, ira = cab.index("damesano"), cab.index("coenti"), cab.index("coramo")
     idx = [cab.index(v) for v in MEDIDAS.values()]
-    # prêmio dos seguros em regime de capitalização (ex.: vida inteira): coluna à parte, somada ao emitido.
-    # VGBL e afins têm os ramos retirados depois (FORA), então não entram por aqui.
+    # prêmio dos seguros em regime de capitalização (ex.: vida inteira): coluna à parte, guardada no fim de cada
+    # registro para cada versão dos dados decidir se soma. VGBL e afins têm os ramos retirados depois (FORA).
     icap = cab.index("premio_emitido_cap") if "premio_emitido_cap" in cab else None
-    ag = defaultdict(lambda: [0.0] * len(idx))
+    ag = defaultdict(lambda: [0.0] * (len(idx) + 1))
     n = 0
     for r in rd:
         n += 1
@@ -202,7 +202,7 @@ def processar_ses(caminho):
             for j, i in enumerate(idx):
                 a[j] += num(r[i])
             if icap is not None:
-                a[0] += num(r[icap])
+                a[-1] += num(r[icap])
         except IndexError:
             continue
     log(f"Ses_seguros: {n:,} linhas, {len(ag):,} combinações")
@@ -233,6 +233,16 @@ def processar_ses(caminho):
 
 
 def gravar_ses(S, assinatura):
+    """Grava os dados do site em cada versão dos filtros (ver seguros.VARIANTES). Devolve o meta da versão padrão."""
+    padrao = None
+    for pasta, (com_cap, sem_bancos) in seguros.VARIANTES.items():
+        fora = seguros.empresas_de_banco() if sem_bancos else frozenset()
+        meta = gravar_versao(S, assinatura, DADOS / pasta, com_cap, fora)
+        padrao = padrao or meta
+    return padrao
+
+
+def gravar_versao(S, assinatura, destino, com_cap, fora):
     amig = S["amig"]
     meses = S["meses"]
     mi = {m: i for i, m in enumerate(meses)}
@@ -288,16 +298,16 @@ def gravar_ses(S, assinatura):
     por_linha = defaultdict(list)
     for (m, c, r), v in S["ag"].items():
         lid = ramos[ri[r]][2]
-        if not lid:
+        if not lid or c in fora:
             continue
-        vals = [round(x / 1000) for x in v]   # R$ mil
+        vals = [round(x / 1000) for x in (v[0] + (v[-1] if com_cap else 0.0), *v[1:-1])]   # R$ mil
         if any(vals):
             por_linha[lid].append([mi[m], ci[c], ri[r], *vals])
-    (DADOS / "ses").mkdir(parents=True, exist_ok=True)
+    (destino / "ses").mkdir(parents=True, exist_ok=True)
     linhas = []
     for lid, nome, _, _ in LINHAS:
         rows = sorted(por_linha.get(lid, []))
-        (DADOS / "ses" / f"{lid}.json").write_text(json.dumps({"cols": ["mes", "cia", "ramo", *MEDIDAS.keys()], "rows": rows}, separators=(",", ":")), encoding="utf-8")
+        (destino / "ses" / f"{lid}.json").write_text(json.dumps({"cols": ["mes", "cia", "ramo", *MEDIDAS.keys()], "rows": rows}, separators=(",", ":")), encoding="utf-8")
         linhas.append({"id": lid, "nome": nome, "ramos": [ri[r[0]] for r in ramos if r[2] == lid], "registros": len(rows)})
         log(f"linha {lid}: {len(rows):,} registros")
     # balanços por grupo: 12 meses móveis + PL + anos fechados
@@ -311,7 +321,7 @@ def gravar_ses(S, assinatura):
         porg = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
         for (m, c), itens in bal.items():
             g = S["grupo_de"].get(c, "c:" + c)
-            if g not in gi:
+            if g not in gi or c in fora:
                 continue
             for k, v in itens.items():
                 porg[g][m][k] += v
@@ -338,7 +348,7 @@ def gravar_ses(S, assinatura):
             elif r[0] in antes:
                 cid[g]["e0"] += r[3]
     cidade = {"ate": meses[-1] if meses else None, "grupos": {str(g): {**{k: v for k, v in x.items() if k != "l"}, "l": dict(x["l"])} for g, x in cid.items() if x["e"] > 0}}
-    (DADOS / "cidade.json").write_text(json.dumps(cidade, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (destino / "cidade.json").write_text(json.dumps(cidade, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # corrida: prêmio de 12 meses móveis, mês a mês, dos grupos que já estiveram entre os 12 maiores
     def corrida_de(ids):
         men = defaultdict(lambda: [0] * n)
@@ -366,12 +376,13 @@ def gravar_ses(S, assinatura):
     corrida = {"meses": meses[11:], "linhas": {"todas": corrida_de(ids_todas), "pessoas": corrida_de(["vida", "prestamista", "ap", "pessoas_outros"])}}
     for lid, _, _, _ in LINHAS:
         corrida["linhas"][lid] = corrida_de([lid])
-    (DADOS / "corrida.json").write_text(json.dumps(corrida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (destino / "corrida.json").write_text(json.dumps(corrida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     meta = {"atualizado": datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M"), "ses_ate": meses[-1] if meses else None,
-            "assinatura_ses": assinatura, "meses": meses, "unidade": "R$ mil", "linhas": linhas, "ramos": ramos, "cias": cias, "grupos": glist,
+            "assinatura_ses": assinatura, "meses": meses,
+            "bancos": sorted(i for i in range(len(glist)) if any(x[2] == i for x in cias) and all(x[0] in fora for x in cias if x[2] == i)), "unidade": "R$ mil", "linhas": linhas, "ramos": ramos, "cias": cias, "grupos": glist,
             "fonte": "SUSEP · Sistema de Estatísticas (SES), base completa"}
-    (DADOS / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (DADOS / "balanco.json").write_text(json.dumps(balanco, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (destino / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (destino / "balanco.json").write_text(json.dumps(balanco, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("SES gravado até", meta["ses_ate"], "|", len(cias), "seguradoras,", len(glist), "grupos")
     return meta
 

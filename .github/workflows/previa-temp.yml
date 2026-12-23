@@ -1,0 +1,31 @@
+name: Previa temporaria
+on:
+  push:
+    branches: [premio-capitalizacao]
+    paths: [".github/**"]
+permissions:
+  contents: write
+concurrency:
+  group: previa-temp
+  cancel-in-progress: true
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: baixa
+        run: python3 .github/previa-temp/baixa.py
+      - if: steps.baixa.outputs.ok == 'sim'
+        run: |
+          python pipeline/atualizar.py --zip /tmp/base.zip --sem-noticias
+          python3 .github/previa-temp/confere.py
+          git config user.name "robo-mirante"
+          git config user.email "robo-mirante@users.noreply.github.com"
+          git add docs/data
+          git commit -qm "Prévia: dados com os filtros"
+          git pull -q --rebase origin premio-capitalizacao
+          git push -q

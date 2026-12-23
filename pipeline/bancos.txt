@@ -1,0 +1,30 @@
+# Seguradoras ligadas aos cinco grandes bancos (BB, Itaú, Bradesco, Caixa, Santander): controle ou sociedade do banco.
+# Usado pelo filtro "Mostrar seguradoras de bancos" do site. Uma linha por código SUSEP da empresa; apague ou acrescente.
+# Bradesco
+05312  Bradesco Auto/RE
+05444  Bradesco Seguros
+05533  Atlântica Seguros
+06866  Bradesco Vida e Previdência
+23566  Bradesco Capitalização
+# Itaú
+05096  Itaú Vida e Previdência
+05321  Itaú Seguros
+06912  Itauseg
+21661  Itaú Capitalização
+# Banco do Brasil
+04707  Brasilprev
+20141  Brasilcap
+06211  Aliança do Brasil (BB Seguros)
+06785  Brasilseg (BB Seguros)
+# Caixa
+01121  Youse (grupo Caixa Seguradora)
+05631  Caixa Seguradora
+08141  Caixa Vida e Previdência
+03476  XS3 Seguros (Caixa Seguridade)
+04421  XS2 Vida e Previdência (Caixa Seguridade)
+06653  Too Seguros (Caixa e BTG)
+24872  XS4 Capitalização (Caixa Seguridade)
+# Santander
+01589  Santander Auto
+05070  Zurich Santander Vida e Previdência
+06564  Zurich Santander Seguros
