@@ -29,6 +29,7 @@ MEDIDAS = {"emitido": "premio_emitido2", "ganho": "premio_ganho", "sinistro": "s
 CONTAS = {"6183": "premio_emitido", "4027": "premio_ganho", "11232": "sinistros", "11237": "aquisicao", "6202": "outras_oper",
           "11238": "resseguro", "4069": "desp_adm", "4070": "tributos", "518": "lucro", "3333": "pl"}
 SEM_GRUPO = {"01225", "99999", ""}
+UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 
 # linhas de negócio: códigos explícitos primeiro, depois o grupo de ramos (2 primeiros dígitos do código)
 LINHAS = [
@@ -88,6 +89,44 @@ def linha_do_ramo(cod, nome):
         if grupos and cod[:2] in grupos:
             return lid
     return "outros"
+
+
+def ler_uf(zf):
+    """Prêmio direto por estado (SES_UF2.csv): (mês, empresa, ramo) -> 27 valores em R$, na ordem de UFS.
+    Se a tabela não vier ou as colunas mudarem, devolve None: o resto do painel segue sem o mapa."""
+    t = ler(zf, "SES_UF2.csv")
+    if not t:
+        log("SES_UF2.csv não veio no zip: mapa por estado fica de fora desta rodada")
+        return None
+    cab, rd = t
+    log("SES_UF2 colunas:", ", ".join(cab))
+    achar = lambda *nomes: next((cab.index(n) for n in nomes if n in cab), None)
+    im, ie, ira, iuf, ip = achar("damesano"), achar("coenti"), achar("ramos", "coramo", "ramo"), achar("uf"), achar("premio_dir")
+    if None in (im, ie, ira, iuf, ip):
+        log("SES_UF2 com colunas inesperadas: mapa por estado fica de fora desta rodada")
+        return None
+    ui = {u: i for i, u in enumerate(UFS)}
+    ag, fora = {}, set()
+    for r in rd:
+        try:
+            m = r[im].strip()
+            if m < DESDE:
+                continue
+            u = r[iuf].strip().upper()
+            if u not in ui:
+                fora.add(u)
+                continue
+            k = (m, r[ie].strip().zfill(5), r[ira].strip().zfill(4))
+            v = ag.get(k)
+            if v is None:
+                v = ag[k] = [0.0] * len(UFS)
+            v[ui[u]] += num(r[ip])
+        except IndexError:
+            continue
+    if fora:
+        log("SES_UF2: siglas ignoradas:", ", ".join(sorted(fora)[:10]))
+    log(f"SES_UF2: {len(ag):,} combinações")
+    return ag or None
 
 
 def nomes_amigaveis():
@@ -229,7 +268,7 @@ def processar_ses(caminho):
         log(f"Ses_Balanco: {nb:,} linhas")
     else:
         log("Ses_Balanco.csv não veio no zip: balanços ficam de fora desta rodada")
-    return dict(nome_cia=nome_cia, nome_ramo=nome_ramo, grupo_de=grupo_de, grupo_nome=grupo_nome, amig=amig, ag=ag, meses=meses, bal=bal)
+    return dict(nome_cia=nome_cia, nome_ramo=nome_ramo, grupo_de=grupo_de, grupo_nome=grupo_nome, amig=amig, ag=ag, meses=meses, bal=bal, uf=ler_uf(zf))
 
 
 def gravar_ses(S, assinatura):
@@ -310,6 +349,30 @@ def gravar_versao(S, assinatura, destino, com_cap, fora):
         (destino / "ses" / f"{lid}.json").write_text(json.dumps({"cols": ["mes", "cia", "ramo", *MEDIDAS.keys()], "rows": rows}, separators=(",", ":")), encoding="utf-8")
         linhas.append({"id": lid, "nome": nome, "ramos": [ri[r[0]] for r in ramos if r[2] == lid], "registros": len(rows)})
         log(f"linha {lid}: {len(rows):,} registros")
+    # mapa: um arquivo por linha, [mês, empresa, prêmio direto em cada UF (R$ mil)]
+    if S.get("uf"):
+        por_uf = defaultdict(dict)
+        for (m, c, r), v in S["uf"].items():
+            if m not in mi or c not in ci or r not in ri or c in fora:
+                continue
+            lid = ramos[ri[r]][2]
+            if not lid:
+                continue
+            a = por_uf[lid].get((mi[m], ci[c]))
+            if a is None:
+                a = por_uf[lid][(mi[m], ci[c])] = [0.0] * len(UFS)
+            for j, x in enumerate(v):
+                a[j] += x
+        (destino / "uf").mkdir(parents=True, exist_ok=True)
+        for lid, _, _, _ in LINHAS:
+            rows = [[k[0], k[1], *[round(x / 1000) for x in v]] for k, v in sorted(por_uf.get(lid, {}).items())]
+            rows = [r for r in rows if any(r[2:])]
+            (destino / "uf" / f"{lid}.json").write_text(json.dumps({"ufs": UFS, "rows": rows}, separators=(",", ":")), encoding="utf-8")
+        ult12 = set(range(len(meses) - 12, len(meses)))
+        for lid in ("vida", "auto"):
+            tu = sum(sum(v) for k, v in por_uf.get(lid, {}).items() if k[0] in ult12) / 1000
+            tr = sum(r[3] for r in por_linha.get(lid, []) if r[0] in ult12)
+            log(f"conferência {lid} 12 meses (R$ mil): por estado {tu:,.0f} | por ramo {tr:,.0f}")
     # balanços por grupo: 12 meses móveis + PL + anos fechados
     bal = S["bal"]
     bmeses = sorted({m for (m, _) in bal})

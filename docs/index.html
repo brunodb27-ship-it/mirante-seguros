@@ -384,6 +384,19 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .mostrador .meio small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.2}
 .posicao{font:700 56px/.95 var(--f-disp);letter-spacing:-.035em}
 
+/* mapa por estado */
+.uf-grade{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
+@media (max-width:900px){.uf-grade{grid-template-columns:minmax(0,1fr)}}
+.uf-mapa svg{display:block;width:100%;max-height:560px}
+.uf-mapa path{stroke:var(--surface);stroke-width:1.2;cursor:pointer;transition:filter .15s}
+.uf-mapa path:hover{filter:brightness(1.12)}
+.uf-mapa path.on{stroke:var(--ink);stroke-width:2.4}
+.uf-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.uf-tit h3{margin:0;font:600 17px var(--f-disp)}
+.uf-rolo{max-height:520px;overflow:auto}
+.uf-lado table th,.uf-lado table td{padding-left:5px;padding-right:5px}
+.uf-lado td.nome{max-width:170px}
+
 /* ===== Insure City: a cidade em 3D ===== */
 .cm-h h2 small{font:500 14px var(--f-body);color:var(--muted);letter-spacing:0;margin-left:8px}
 .ic{position:relative;height:clamp(380px,42vw,520px);margin:6px -28px 0;overflow:hidden;cursor:grab;touch-action:pan-y;
@@ -1025,9 +1038,10 @@ async function vMercado(){
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Quem cresce</h2><p>prêmio emitido em 12 meses móveis</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-evo" aria-label="Evolução do prêmio das maiores"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>Para onde vai o prêmio</h2><p>12 maiores · % do prêmio ganho</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-disp" aria-label="Sinistralidade, comissão e despesa administrativa das maiores seguradoras"></canvas></div><p class="nota" style="margin:6px 0 0">Da menor soma para a maior. Barra que passa da linha de 100% indica prejuízo operacional estimado.</p></div></section>
-   </div>`;
+   </div>
+   <section class="painel" id="uf-box" style="margin:0 0 26px" hidden></section>`;
   D.mk={rows,lista,f,merc}; acendeMostrador(); icInicia(lista,f);
-  desenhaEvo(rows,lista,f); desenhaDisp(lista,f,merc);
+  desenhaEvo(rows,lista,f); desenhaDisp(lista,f,merc); vMapa();
 }
 function curtoNome(n){ return n.replace(/ \(.*\)$/,'').replace(/ (Seguros?|Seguridade|Vida e Previdência)$/,'').replace(/^Zurich Santander( Vida)?$/,'Zurich Sant.'); }
 function skylineHTML(lista,f){
@@ -1339,6 +1353,54 @@ async function icInicia(lista,f){
   caixa.classList.add('pronto'); IC.raf=requestAnimationFrame(quadro);
 }
 
+// ============================ mapa por estado ============================
+// prêmio direto por UF (SES_UF2). Se os arquivos ainda não foram gerados, o painel simplesmente não aparece.
+const UF={modo:'premio',sel:null,arq:{}};
+function ufArq(id){ if(!UF.arq[id]) UF.arq[id]=getJSON('data/uf/'+id+'.json').catch(()=>null); return UF.arq[id]; }
+function carregaMapa(){ if(window.MAPA_BR) return Promise.resolve(); return carregaMapa.p||(carregaMapa.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='mapa-br.js'; s.onload=ok; s.onerror=er; document.head.appendChild(s); })); }
+async function vMapa(){
+  const ids=comp(ST.linha)?(comp(ST.linha).ids||D.meta.linhas.map(l=>l.id)):[ST.linha];
+  let arqs; try{ [arqs]=await Promise.all([Promise.all(ids.map(ufArq)),carregaMapa()]); }catch{ return; }
+  arqs=arqs.filter(a=>a&&a.rows.length); const box=$('#uf-box'); if(!box||ST.aba!=='mercado'||!arqs.length) return;
+  const P=periodo(), ufs=arqs[0].ufs, n=ufs.length;
+  const at=ufs.map(()=>new Map()), an=ufs.map(()=>0);   // por UF: prêmio de cada entidade no período e total um ano antes
+  for(const a of arqs) for(const r of a.rows){ const atual=P.a.has(r[0]), antes=P.b.has(r[0]); if(!atual&&!antes) continue;
+    const k=ST.nivel==='grupo'?D.meta.cias[r[1]][2]:r[1];
+    for(let j=0;j<n;j++){ const v=r[2+j]; if(!v) continue; if(atual) at[j].set(k,(at[j].get(k)||0)+v); if(antes) an[j]+=v; } }
+  const focoK=ST.foco==null?null:(ST.nivel==='grupo'?ST.foco:[...new Set(at.flatMap(m=>[...m.keys()]))].find(k=>D.meta.cias[k][2]===ST.foco));
+  const est=ufs.map((u,j)=>{ const tot=[...at[j].values()].reduce((s,v)=>s+v,0), top=[...at[j].entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    const i=top.findIndex(x=>x[0]===focoK);
+    return {u,nome:MAPA_BR.uf[u]?MAPA_BR.uf[u][0]:u,tot,cres:an[j]>0?tot/an[j]-1:null,top,foco:focoK!=null&&tot>0?(at[j].get(focoK)||0)/tot:null,pos:i>=0?i+1:null}; });
+  const brasil=est.reduce((s,e)=>s+e.tot,0); if(!(brasil>0)){ box.hidden=true; return; }
+  if(focoK==null&&UF.modo==='foco') UF.modo='premio';
+  const nomeFoco=ST.foco!=null?D.meta.grupos[ST.foco][1]:'';
+  const val=e=>UF.modo==='premio'?e.tot:UF.modo==='foco'?e.foco:e.cres;
+  const max=Math.max(...est.map(e=>Math.abs(val(e)||0)))||1;
+  const cor=e=>{ const v=val(e); if(!ok(v)) return 'var(--rest)';
+    const base=UF.modo==='premio'?'var(--brand)':UF.modo==='foco'?'var(--focus)':v>=0?'var(--up)':'var(--down)';
+    const f=UF.modo==='cres'?Math.min(1,Math.abs(v)/Math.min(max,.5)):Math.sqrt(Math.max(0,v)/max);
+    return `color-mix(in srgb,${base} ${Math.round(8+92*f)}%,var(--surface2))`; };
+  const fmt=e=>UF.modo==='premio'?fV(e.tot):UF.modo==='foco'?fP(e.foco):fP(e.cres,1,true);
+  const sel=est.find(e=>e.u===UF.sel)||null;
+  const ord=est.slice().sort((a,b)=>(ok(val(b))?val(b):-Infinity)-(ok(val(a))?val(a):-Infinity));
+  const lista=sel?sel.top.slice(0,8):null;
+  const lado=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
+      <p class="nota">${fV(sel.tot)} em prêmios · ${fP(sel.tot/brasil)} do Brasil · <span class="${cl(sel.cres)}">${fP(sel.cres,1,true)}</span>${sel.pos?` · ${esc(nomeFoco)}: ${sel.pos}º (${fP(sel.foco)})`:''}</p>
+      <table><thead><tr><th class="l"></th><th class="l">Maiores no estado</th><th>Prêmio</th><th>Partic.</th></tr></thead><tbody>${lista.map(([k,v],i)=>`<tr class="${ehFoco(k)?'foco':''}" data-ent="${k}"><td class="l pos-n">${i+1}</td><td class="l nome">${logoTile(k,38,24)}${esc(nomeEnt(k))}</td><td>${fV(v)}</td><td>${fP(v/sel.tot)}</td></tr>`).join('')}</tbody></table>`
+    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">clique para ver quem lidera</span></div>
+      <div class="uf-rolo"><table><thead><tr><th class="l">Estado</th><th>Prêmio</th><th>Cresc.</th>${focoK!=null?`<th>${esc(curtoNome(nomeFoco))}</th>`:''}<th class="l">Líder</th></tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${esc(e.u)}</td><td>${fV(e.tot)}</td><td class="${cl(e.cres)}">${fP(e.cres,1,true)}</td>${focoK!=null?`<td>${fP(e.foco)}</td>`:''}<td class="l nome">${e.top.length?esc(curtoNome(nomeEnt(e.top[0][0]))):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  const modos=[['premio','Prêmio do mercado'],...(focoK!=null?[['foco','Participação: '+curtoNome(nomeFoco)]]:[]),['cres','Crescimento']];
+  box.hidden=false;
+  box.innerHTML=`<div class="painel-h"><h2>Por estado</h2><p>prêmio direto · ${esc(P.rot)}</p></div><div class="painel-b">
+    <div class="seg" role="group" aria-label="O que o mapa mostra">${modos.map(([k,t])=>`<button type="button" data-ufmodo="${k}" aria-pressed="${UF.modo===k}">${esc(t)}</button>`).join('')}</div>
+    <div class="uf-grade"><div class="uf-mapa"><svg viewBox="${MAPA_BR.viewBox}" role="img" aria-label="Mapa do Brasil por estado">${est.map(e=>MAPA_BR.uf[e.u]?`<path d="${MAPA_BR.uf[e.u][1]}" data-uf="${e.u}" class="${sel===e?'on':''}" style="fill:${cor(e)}"><title>${esc(e.nome)}: ${fmt(e)}</title></path>`:'').join('')}</svg></div>
+    <div class="uf-lado">${lado}</div></div>
+    <p class="nota" style="margin:10px 0 0">Tabela da SUSEP por estado (prêmio direto): os totais podem diferir um pouco do ranking acima${ST.ramos?' e o mapa não separa os sub-ramos marcados':''}. ${UF.modo==='premio'?'Quanto mais forte a cor, mais prêmio.':UF.modo==='foco'?'Quanto mais forte a cor, maior a participação.':'Verde cresceu, vermelho caiu.'} Contornos: svg-maps (CC BY 4.0).</p></div>`;
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-ufmodo]'); if(m){ UF.modo=m.dataset.ufmodo; vMapa(); return; }
+  const u=e.target.closest('[data-uf]'); if(u){ UF.sel=u.dataset.uf||null; vMapa(); }
+});
 // ============================ comparar ============================
 async function vComparar(){
   const app=$('#app'); app.innerHTML=filtrosHTML()+'<div id="c-corpo" class="carregando">Calculando…</div>';
