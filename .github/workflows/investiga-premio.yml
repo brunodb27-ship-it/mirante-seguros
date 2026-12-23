@@ -1,0 +1,13 @@
+name: Inspecao temporaria de premios
+on:
+  push:
+    branches: [investiga-premio]
+permissions:
+  contents: read
+jobs:
+  inspeciona:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/tmp-premio/inspeciona.py
