@@ -20,6 +20,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "docs" / "data"
 URL_SES = "https://www2.susep.gov.br/redarq.asp?arq=BaseCompleta.zip"
 DESDE = "201901"
+DIAS_TOLERANCIA = 10   # a SUSEP atualiza por semana: fora do ar só vira erro se a nossa base passar disso
 UA = {"User-Agent": "Mozilla/5.0 (painel-seguradoras; dados publicos SES/SUSEP)"}
 
 # medidas de Ses_seguros.csv que o painel usa (em R$)
@@ -370,6 +371,16 @@ def gravar_ses(S, assinatura):
     return meta
 
 
+def idade_base(meta):
+    """Dias desde a última vez que a base da SUSEP foi gravada (None se não dá para saber)."""
+    try:
+        gravada = datetime.strptime(meta["atualizado"], "%Y-%m-%d %H:%M")
+    except (TypeError, KeyError, ValueError):
+        return None
+    hoje = datetime.now(timezone(timedelta(hours=-3))).replace(tzinfo=None)
+    return (hoje - gravada).days
+
+
 # ---------------------------------------------------------------- notícias
 TEMAS = [
     ("Produto", r"lan[çc]a|lan[çc]amento|novo (seguro|produto|plano)|nova (cobertura|solu[çc][ãa]o|vers[ãa]o)|estreia|apresenta (o|a|seu|sua)"),
@@ -501,12 +512,17 @@ def main():
     if meta and not a.sem_noticias:
         atualizar_noticias(meta)
     if susep_fora:
-        # avisa o workflow para gravar o que deu certo; sai com erro para o GitHub continuar mandando o e-mail
+        dias = idade_base(meta)
+        if dias is not None and dias <= DIAS_TOLERANCIA:
+            # a base gravada ainda é recente: a rodada passa, só com um aviso na página da execução
+            print(f"::warning::SUSEP fora do ar. Base de {dias} dia(s) atrás mantida; tento de novo na próxima rodada.", flush=True)
+            return
+        # base velha: avisa o workflow para gravar o que deu certo; sai com erro para o GitHub continuar mandando o e-mail
         saida = os.environ.get("GITHUB_OUTPUT")
         if saida:
             with open(saida, "a", encoding="utf-8") as f:
                 f.write("parcial=sim\n")
-        raise SystemExit("SUSEP fora do ar: notícias atualizadas, base da SUSEP mantida como estava.")
+        raise SystemExit(f"SUSEP fora do ar e a base do painel está há mais de {DIAS_TOLERANCIA} dias sem atualizar.")
 
 
 if __name__ == "__main__":
