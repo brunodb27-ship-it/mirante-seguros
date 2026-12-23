@@ -545,6 +545,11 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
 
 .palco{border:1px solid rgba(160,205,215,.35);transition:border-color .2s}
 .palco:hover{border-color:rgba(160,205,215,.65)}
+/* filtros gerais dos dados (bancos) */
+.filtros-base{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-top:0;padding-bottom:9px;font-size:12.5px;color:var(--ink2)}
+.filtros-base .fb-rot{color:var(--muted)}
+.filtros-base label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.filtros-base input{accent-color:var(--focus);width:15px;height:15px;margin:0}
 </style>
 </head>
 <body>
@@ -565,7 +570,12 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
     <div class="foco-sel" title="A seguradora em destaque em todas as telas"><span class="pin"></span><label for="foco">Em destaque</label><select id="foco"></select></div>
     <button class="ib" id="tema" type="button" aria-label="Trocar tema claro ou escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
-</div></header>
+</div>
+<div class="wrap filtros-base" id="filtros-base">
+  <span class="fb-rot">Filtros:</span>
+  <label title="Seguradoras ligadas a Banco do Brasil, Itaú, Bradesco, Caixa e Santander"><input type="checkbox" id="f-bancos"> Mostrar seguradoras de bancos</label>
+</div>
+</header>
 <main class="wrap" id="app"><div class="carregando">Carregando os dados da SUSEP…</div></main>
 <footer class="wrap" id="rodape"></footer>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
@@ -600,7 +610,10 @@ const clComb=v=>ok(v)?(v<1?'pos':'neg'):'';
 const daBox=()=>`<label class="da-box" title="Despesa administrativa estimada, em % do prêmio ganho. Vale para todas as seguradoras.">DA estimada <input class="da-in" type="number" min="0" max="60" step="0.5" value="${+(daPct()*100).toFixed(1)}" inputmode="decimal" aria-label="Despesa administrativa estimada em porcentagem do prêmio ganho">%</label>`;
 const salva=()=>{ try{ localStorage.setItem('mirante',JSON.stringify({foco:ST.foco,linha:ST.linha,per:ST.per,nivel:ST.nivel,comp:ST.comp,da:ST.da})); }catch{} };
 try{ Object.assign(ST,JSON.parse(localStorage.getItem('mirante')||'{}')); }catch{}
-async function getJSON(p){ const r=await fetch(p,{cache:'no-cache'}); if(!r.ok) throw new Error(p); return r.json(); }
+// filtros gerais: cada combinação tem sua própria pasta de dados, gerada pelo robô (ver pipeline/seguros.py)
+const FILTROS={bancos:true}; try{ Object.assign(FILTROS,JSON.parse(localStorage.getItem('mirante-filtros')||'{}')); }catch{}
+let PASTA=FILTROS.bancos?'':'sem-bancos';
+async function getJSON(p){ if(PASTA&&/^data\/(?!noticias)/.test(p)) p='data/'+PASTA+'/'+p.slice(5); const r=await fetch(p,{cache:'no-cache'}); if(!r.ok) throw new Error(p); return r.json(); }
 
 // ============================ dados ============================
 async function linhaRows(id){
@@ -1350,7 +1363,7 @@ async function vSeguradora(){
   Object.values(D.charts).forEach(c=>c&&c.destroy()); D.charts={};
   const M=D.meta, app=$('#app');
   const gk=ST.segAlvo??ST.foco;
-  const opts=[...M.grupos.keys()].sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
+  const opts=[...M.grupos.keys()].filter(i=>!(M.bancos||[]).includes(i)).sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
   const anosSel=[...new Set(M.meses.map(m=>m.slice(0,4)))].filter(y=>M.meses.filter(m=>m.startsWith(y)).length===12).reverse();
   app.innerHTML=`<div class="filtros"><div class="ctrl"><label for="seg-alvo">Seguradora</label><select id="seg-alvo">${opts.map(i=>`<option value="${i}" ${i===gk?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('')}</select></div>
    <div class="ctrl"><label for="per">Período</label><select id="per"><option value="12m" ${ST.per==='12m'?'selected':''}>12 meses</option><option value="ytd" ${ST.per==='ytd'?'selected':''}>No ano</option>${anosSel.map(y=>`<option value="${y}" ${ST.per===y?'selected':''}>${y}</option>`).join('')}</select></div></div>
@@ -1479,6 +1492,7 @@ function vComo(){
    <h3>De onde vêm os dados</h3><p>Do Sistema de Estatísticas da SUSEP (SES), que reúne o que cada seguradora informa todo mês no FIP. O site baixa a base completa automaticamente sempre que a SUSEP publica uma versão nova (em geral, toda semana). Os números costumam ter cerca de dois meses de atraso, e a SUSEP pode revisar meses anteriores.</p>
    <h3>Os indicadores</h3><ul>
     <li><b>Prêmio emitido:</b> o valor dos seguros vendidos no período (campo premio_emitido2 do SES). É a base do ranking e da participação.</li>
+    <li><b>Filtro no topo:</b> dá para esconder as seguradoras ligadas aos cinco grandes bancos: Bradesco, Itaú, Banco do Brasil (Brasilseg e Brasilprev), Caixa (Caixa Seguradora, Vida e Previdência, XS3, Too) e Santander (Zurich Santander e Santander Auto). Porto, Mapfre, Safra, BTG, XP e Cardif continuam aparecendo.</li>
     <li><b>Crescimento:</b> prêmio emitido do período contra o mesmo período do ano anterior. Valores nominais, sem descontar a inflação.</li>
     <li><b>Sinistralidade:</b> sinistros ocorridos ÷ prêmio ganho. Quanto do prêmio voltou para os segurados.</li>
     <li><b>Comissão:</b> despesas de comercialização ÷ prêmio ganho. Quanto ficou com corretores e canais de venda.</li>
@@ -1817,7 +1831,7 @@ function sqVLucro(){
 // ---------- crescimento
 function sqVCresc(){
   const D=S.seg, q=S.sq;
-  const opts=`<option value="" ${!q.linha?'selected':''}>Seguros (sem previdência)</option><option value="tudo" ${q.linha==='tudo'?'selected':''}>Tudo, com previdência</option>${[['pessoas',D.lnome.pessoas],...D.linhas].map(([l,n])=>`<option value="${l}" ${q.linha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
+  const opts=`<option value="" ${!q.linha?'selected':''}>Seguros (sem previdência)</option>${D.lnome.prev?`<option value="tudo" ${q.linha==='tudo'?'selected':''}>Tudo, com previdência</option>`:''}${[['pessoas',D.lnome.pessoas],...D.linhas].map(([l,n])=>`<option value="${l}" ${q.linha===l?'selected':''}>${esc(n)}</option>`).join('')}`;
   const ytd=q.base==='ytd', i1=ytd?1:2, i0=ytd?0:3;
   const per=ytd?`jan–${sqMes(D.ses_ate)} contra jan–${sqMesAno(D.ses_ate,1)}`:`12 meses até ${sqMes(D.ses_ate)} contra os 12 meses anteriores`;
   // empresas / grupos
@@ -1892,7 +1906,7 @@ function sqTabRamos(){
 // ---------- projeções
 function sqAlvos(){
   const D=S.seg, q=S.sq;
-  if(q.esc==='mercado') return [['','Seguros (sem previdência)'],['tudo','Tudo, com previdência'],['pessoas',D.lnome.pessoas],...D.linhas];
+  if(q.esc==='mercado') return [['','Seguros (sem previdência)'],...(D.lnome.prev?[['tudo','Tudo, com previdência']]:[]),['pessoas',D.lnome.pessoas],...D.linhas];
   if(q.esc==='ramo') return D.ramos.filter(r=>r[3][2]>0).slice(0,120).map(r=>[r[0],r[1]+' ('+(D.lnome[r[2]]||'')+')']);
   return sqUnidades('grupo','').filter(u=>u.v[2]>0).sort((a,b)=>b.v[2]-a.v[2]).map(u=>[u.k,u.n]);
 }
@@ -2025,15 +2039,25 @@ $('#tema').addEventListener('click',()=>{ const escuro=document.documentElement.
 
 // ============================ início ============================
 (async function(){
+  if(PASTA){ try{ await getJSON('data/meta.json'); }catch{ PASTA=''; FILTROS.bancos=true; } }
+  $('#f-bancos').checked=FILTROS.bancos;
+  document.querySelectorAll('#filtros-base input').forEach(i=>i.addEventListener('change',()=>{
+    try{ localStorage.setItem('mirante-filtros',JSON.stringify({bancos:$('#f-bancos').checked})); sessionStorage.setItem('mirante-aba',ST.aba); }catch{}
+    location.reload(); }));
   try{ D.meta=await getJSON('data/meta.json'); }catch{ $('#app').innerHTML='<div class="vazio">Os dados ainda não foram gerados. Rode a atualização automática na aba Actions do GitHub.</div>'; return; }
   [D.bal,D.not]=await Promise.all([getJSON('data/balanco.json').catch(()=>null),getJSON('data/noticias.json').catch(()=>null)]);
   const M=D.meta;
+  // com o filtro de bancos ligado, os grupos de banco saem das listas
+  const semBanco=new Set(M.bancos||[]);
+  if(semBanco.has(ST.foco)) ST.foco=null;
+  if(ST.comp&&semBanco.size) ST.comp=ST.comp.filter(k=>ST.nivel==='grupo'?!semBanco.has(k):!(M.cias[k]&&semBanco.has(M.cias[k][2])));
   if(ST.foco==null||!M.grupos[ST.foco]){ let h=M.grupos.findIndex(g=>g[0].startsWith('g:')&&/^(Grupo )?HDI\b/i.test(g[1])); if(h<0) h=M.grupos.findIndex(g=>/^(Grupo )?HDI\b/i.test(g[1])); ST.foco=h>=0?h:null; }
   if(!M.linhas.find(l=>l.id===ST.linha)&&!(comp(ST.linha)&&(comp(ST.linha).ids||[]).every(i=>M.linhas.find(l=>l.id===i)))) ST.linha='vida';
   if(!['12m','ytd'].includes(ST.per)&&!M.meses.some(m=>m.startsWith(ST.per))) ST.per='12m';
-  const opts=[...M.grupos.keys()].sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
+  const opts=[...M.grupos.keys()].filter(i=>!semBanco.has(i)).sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
   $('#foco').innerHTML=opts.map(i=>`<option value="${i}" ${i===ST.foco?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('');
-  rodape(); setAba('corrida');
+  let aba='corrida'; try{ aba=sessionStorage.getItem('mirante-aba')||aba; sessionStorage.removeItem('mirante-aba'); }catch{}
+  rodape(); setAba(aba);
   carregaLogos().then(L=>{ if(L&&Object.keys(L).length&&ST.aba!=='corrida') render(); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(moveP);
 })();

@@ -24,6 +24,7 @@ ANOS_HIST = 6   # quantos períodos de 12 meses para trás guardar (crescimento 
 
 # medidas de Ses_seguros.csv (em R$)
 MEDIDAS = {"emitido": "premio_emitido2", "ganho": "premio_ganho", "sinistro": "sinistro_ocorrido"}
+CAP = "premio_emitido_cap"   # prêmio em regime de capitalização: somado ao emitido (menos VGBL e afins)
 # contas de Ses_Balanco.csv (valores acumulados no ano). 518 = lucro líquido, 3333 = patrimônio líquido.
 CONTAS = {"6183": "pe", "4027": "pg", "11232": "sin", "11238": "ress", "518": "l", "3333": "pl",
           # base do "% s/ PG+RGP" da Siscorp: prêmio ganho líquido do resseguro cedido + rendas ganhas de previdência
@@ -239,7 +240,9 @@ def processar(caminho):
         raise SystemExit("Colunas ausentes em Ses_seguros.csv: " + ", ".join(falta) + " | colunas: " + ", ".join(cab))
     im, ie, ira = cab.index("damesano"), cab.index("coenti"), cab.index("coramo")
     idx = [cab.index(v) for v in MEDIDAS.values()]
-    ag = defaultdict(lambda: [0.0, 0.0, 0.0])
+    # prêmio dos seguros em regime de capitalização (ex.: vida inteira) vem numa coluna à parte e entra no emitido
+    icap = cab.index(CAP) if CAP in cab else None
+    ag = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
     n = 0
     for r in rd:
         n += 1
@@ -250,6 +253,8 @@ def processar(caminho):
             a = ag[(m, r[ie].strip(), r[ira].strip())]
             for j, i in enumerate(idx):
                 a[j] += num(r[i])
+            if icap is not None and not PREVRE.search(nome_ramo.get(r[ira].strip(), "")):
+                a[3] += num(r[icap])
         except IndexError:
             continue
     log(f"Ses_seguros: {n:,} linhas, {len(ag):,} combinações")
@@ -482,24 +487,51 @@ def atualizar_ipca():
     except Exception as e:
         log("IPCA do Banco Central indisponível:", e)
         return
-    out = json.loads(SAIDA.read_text(encoding="utf-8"))
-    if out.get("ipca") != ip:
-        out["ipca"] = ip
-        SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        log("IPCA atualizado até", max(ip))
+    for pasta in VARIANTES:
+        arq = DADOS / pasta / "seguros.json"
+        if not arq.exists():
+            continue
+        out = json.loads(arq.read_text(encoding="utf-8"))
+        if out.get("ipca") != ip:
+            out["ipca"] = ip
+            arq.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            log(f"IPCA atualizado até {max(ip)} ({pasta or 'padrão'})")
+
+
+def empresas_de_banco():
+    arq = RAIZ / "pipeline" / "bancos.txt"
+    linhas = arq.read_text(encoding="utf-8").splitlines() if arq.exists() else []
+    return frozenset(ln.split()[0] for ln in linhas if ln.strip() and not ln.startswith("#"))
+
+
+# versões dos dados para os filtros do site: pasta -> (conta a capitalização?, esconde os bancos?)
+# a capitalização ainda não entra em nenhuma versão: falta conferir os valores contra o balanço
+VARIANTES = {"": (False, False), "sem-bancos": (False, True)}
+
+
+def recorte(S, com_cap, sem_bancos):
+    fora = empresas_de_banco() if sem_bancos else frozenset()
+    ag = {k: [v[0] + (v[3] if com_cap else 0.0), v[1], v[2]] for k, v in S["ag"].items() if k[1] not in fora}
+    bal = {k: v for k, v in S["bal"].items() if k[1] not in fora}
+    return {**S, "ag": ag, "bal": bal}
 
 
 def gerar(caminho, assinatura):
     """Chamado pelo atualizar.py com o mesmo BaseCompleta.zip já baixado."""
-    DADOS.mkdir(parents=True, exist_ok=True)
     S = processar(caminho)
-    out, _diag = montar(S, assinatura)
     try:
-        out["ipca"] = ipca_mensal()
+        ipca = ipca_mensal()
     except Exception as e:
         log("IPCA do Banco Central indisponível:", e)
-    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log(f"seguros.json: {SAIDA.stat().st_size / 1e3:.0f} KB, dados até {out['ses_ate']}, balanço até {out['balanco_ate']}")
+        ipca = None
+    for pasta, (com_cap, sem_bancos) in VARIANTES.items():
+        destino = DADOS / pasta / "seguros.json"
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        out, _diag = montar(recorte(S, com_cap, sem_bancos), assinatura)
+        if ipca:
+            out["ipca"] = ipca
+        destino.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        log(f"{pasta or 'padrão'}/seguros.json: {destino.stat().st_size / 1e3:.0f} KB, dados até {out['ses_ate']}, balanço até {out['balanco_ate']}")
 
 
 def main():
