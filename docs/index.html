@@ -336,7 +336,10 @@ th.th-seg{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);v
 .seg-topo .lgo .sg{font-size:30px}
 .ficha-h .lgo{margin-right:0}
 td.nome{max-width:190px}
-#rk-tab th,#rk-tab td{padding-left:6px;padding-right:6px}
+#rk-tab th,#rk-tab td{padding-left:5px;padding-right:5px}
+#rk-tab th{white-space:normal;line-height:1.25;vertical-align:bottom}
+#rk-tab td.nome{max-width:176px}
+#rk-tab td.nome .lgo{margin-right:8px}
 #rk-tab .barra{margin-right:6px}
 .grade{grid-template-columns:minmax(0,2.25fr) minmax(0,1fr)}
 @media (max-width:980px){.grade{grid-template-columns:minmax(0,1fr)}}
@@ -583,7 +586,7 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
 <script>
 // ============================ estado ============================
 if(window.Chart){ Chart.defaults.font.family="'Inter',system-ui,sans-serif"; }
-const ST={aba:'corrida',clinha:'todas',altura:'e',escolha:null,linha:'vida',ramos:null,per:'12m',nivel:'grupo',foco:null,comp:[],ntema:'',nseg:'',segAlvo:null,da:15,ord:{c:'emit',d:-1},mais:false,cardK:null};
+const ST={aba:'corrida',tri:null,mes:null,clinha:'todas',altura:'e',escolha:null,linha:'vida',ramos:null,per:'12m',nivel:'grupo',foco:null,comp:[],ntema:'',nseg:'',segAlvo:null,da:15,ord:{c:'emit',d:-1},mais:false,cardK:null};
 const D={meta:null,bal:null,not:null,linhas:{},charts:{}};
 const COMPOSTAS={pessoas:{nome:'Pessoas (todas)',ids:['vida','prestamista','ap','pessoas_outros']},todas:{nome:'Todos os ramos',ids:null}};
 const PESSOAS=['vida','prestamista','ap','pessoas_outros'];
@@ -602,13 +605,30 @@ const fP=(v,d=1,sinal=false)=>ok(v)?(sinal&&v>0?'+':'')+fBR(v*100,d)+'%':'—';
 const cl=v=>ok(v)?(v>0?'pos':v<0?'neg':''):'';
 // valor com sinal na frente (prejuízo aparece como −R$ 12 mi)
 const fVs=v=>!ok(v)?'—':v<0?'−'+fV(-v):fV(v);
-// ---------- estimativas: DA informada (% do prêmio ganho), combined e resultado operacional ----------
-const daPct=()=>{ const v=+ST.da; return (isFinite(v)?Math.min(60,Math.max(0,v)):15)/100; };
-const combDe=r=>r&&ok(r.sinist)&&ok(r.comis)?r.sinist+r.comis+daPct():null;
+// ---------- despesa administrativa (do balanço de cada grupo), combined e resultado operacional ----------
+const daPct=()=>{ const v=+ST.da; return (isFinite(v)?Math.min(60,Math.max(0,v)):15)/100; };   // só onde não há balanço que sirva
+// qual recorte do balanço vale para o período escolhido (o balanço não é aberto por mês nem por trimestre aqui)
+function daJanela(){
+  const ate=D.bal.ate, anoAte=ate.slice(0,4);
+  if(ST.per==='12m') return {de:B=>B.ttm,rot:'12 meses até '+rotMes(ate)};
+  if(ST.per==='ytd') return {de:B=>B.ytd,rot:`jan a ${MES[+ate.slice(4)-1]}/${anoAte}`};
+  const ano=ST.per==='tri'?triSel().slice(0,4):ST.per==='mes'?mesSel().slice(0,4):ST.per;
+  if(ano===anoAte) return ST.per===ano?{de:B=>B.ytd,rot:'ano de '+ano}:{de:B=>B.ttm,rot:'12 meses até '+rotMes(ate)};
+  return {de:B=>B.anos&&B.anos[ano],rot:'ano de '+ano};
+}
+// despesa administrativa ÷ prêmio ganho do grupo; null quando o balanço não permite
+function daBalanco(g,j){
+  const B=D.bal&&D.bal.grupos&&D.bal.grupos[g], t=B&&j&&j.de(B);
+  if(!t||!(t.premio_ganho>0)) return null;
+  const r=-t.desp_adm/t.premio_ganho; return r>0&&r<=1?r:null;
+}
+const combDe=r=>r&&ok(r.sinist)&&ok(r.comis)&&ok(r.da)?r.sinist+r.comis+r.da:null;
 const resDe=r=>ok(combDe(r))?r.ganho*(1-combDe(r)):null;
 const clComb=v=>ok(v)?(v<1?'pos':'neg'):'';
-const daBox=()=>`<label class="da-box" title="Despesa administrativa estimada, em % do prêmio ganho. Vale para todas as seguradoras.">DA estimada <input class="da-in" type="number" min="0" max="60" step="0.5" value="${+(daPct()*100).toFixed(1)}" inputmode="decimal" aria-label="Despesa administrativa estimada em porcentagem do prêmio ganho">%</label>`;
-const salva=()=>{ try{ localStorage.setItem('mirante',JSON.stringify({foco:ST.foco,linha:ST.linha,per:ST.per,nivel:ST.nivel,comp:ST.comp,da:ST.da})); }catch{} };
+const marcaEst=r=>r&&r.daEst?'<span title="Sem balanço que sirva: usa o percentual informado">*</span>':'';
+const daRot=()=>D.bal&&D.bal.grupos?daJanela().rot:'';
+const daBox=()=>`<label class="da-box" title="Só vale para quem não tem balanço que sirva (marcadas com *).">* sem balanço: <input class="da-in" type="number" min="0" max="60" step="0.5" value="${+(daPct()*100).toFixed(1)}" inputmode="decimal" aria-label="Despesa administrativa usada onde não há balanço, em porcentagem do prêmio ganho">%</label>`;
+const salva=()=>{ try{ localStorage.setItem('mirante',JSON.stringify({foco:ST.foco,linha:ST.linha,per:ST.per,tri:ST.tri,mes:ST.mes,nivel:ST.nivel,comp:ST.comp,da:ST.da})); }catch{} };
 try{ Object.assign(ST,JSON.parse(localStorage.getItem('mirante')||'{}')); }catch{}
 // filtros gerais: cada combinação tem sua própria pasta de dados, gerada pelo robô (ver pipeline/seguros.py)
 const FILTROS={bancos:true}; try{ Object.assign(FILTROS,JSON.parse(localStorage.getItem('mirante-filtros')||'{}')); }catch{}
@@ -626,13 +646,31 @@ function ramosDaLinha(id){
   const l=M.linhas.find(x=>x.id===id); return l?l.ramos:[];
 }
 function nomeLinha(id){ return comp(id)?comp(id).nome:(D.meta.linhas.find(l=>l.id===id)||{}).nome||id; }
+// trimestres fechados e meses que têm o mesmo período um ano antes para comparar (mais novo primeiro)
+const chaveTri=m=>m.slice(0,4)+'-'+Math.ceil(+m.slice(4)/3);
+const rotTri=t=>t.slice(5)+'º tri/'+t.slice(0,4);
+function listaMes(){ return D.meta.meses.slice(12).reverse(); }
+function listaTri(){ const c={}; D.meta.meses.slice(12).forEach(m=>{ const t=chaveTri(m); c[t]=(c[t]||0)+1; }); return Object.keys(c).filter(t=>c[t]===3).sort().reverse(); }
+const mesSel=()=>{ const l=listaMes(); return l.includes(ST.mes)?ST.mes:l[0]; };
+const triSel=()=>{ const l=listaTri(); return l.includes(ST.tri)?ST.tri:l[0]; };
+function anosCheios(){ const M=D.meta; return [...new Set(M.meses.map(m=>m.slice(0,4)))].filter(y=>M.meses.filter(m=>m.startsWith(y)).length===12).reverse(); }
+function perHTML(){
+  const op=(v,t,sel)=>`<option value="${v}" ${sel===v?'selected':''}>${t}</option>`;
+  let h=`<div class="ctrl"><label for="per">Período</label><select id="per">${op('12m','12 meses',ST.per)}${op('ytd','No ano',ST.per)}${op('tri','Trimestre',ST.per)}${op('mes','Mês',ST.per)}${anosCheios().map(y=>op(y,y,ST.per)).join('')}</select>`;
+  if(ST.per==='tri') h+=`<select id="per-tri" aria-label="Qual trimestre">${listaTri().map(t=>op(t,rotTri(t),triSel())).join('')}</select>`;
+  if(ST.per==='mes') h+=`<select id="per-mes" aria-label="Qual mês">${listaMes().map(m=>op(m,rotMes(m),mesSel())).join('')}</select>`;
+  return h+'</div>';
+}
 // período: índices dos meses atuais e do mesmo período um ano antes
 function periodo(){
   const ms=D.meta.meses, n=ms.length, ult=ms[n-1];
-  if(ST.per==='12m'){ const a=new Set(),b=new Set(); for(let i=n-12;i<n;i++){ a.add(i); b.add(i-12); } return {a,b,rot:`12 meses até ${rotMes(ult)}`,curto:'12 meses',comp:'12 meses anteriores'}; }
-  if(ST.per==='ytd'){ const y=ult.slice(0,4), a=new Set(),b=new Set(); ms.forEach((m,i)=>{ if(m.slice(0,4)===y){ a.add(i); b.add(i-12); } }); return {a,b,rot:`jan a ${MES[+ult.slice(4)-1]}/${y}`,curto:'no ano',comp:`mesmo período de ${+y-1}`}; }
+  if(ST.per==='12m'){ const a=new Set(),b=new Set(); for(let i=n-12;i<n;i++){ a.add(i); b.add(i-12); } return {a,b,rot:`12 meses até ${rotMes(ult)}`,curto:'12 meses',frase:'em 12 meses',comp:'12 meses anteriores'}; }
+  if(ST.per==='ytd'){ const y=ult.slice(0,4), a=new Set(),b=new Set(); ms.forEach((m,i)=>{ if(m.slice(0,4)===y){ a.add(i); b.add(i-12); } }); return {a,b,rot:`jan a ${MES[+ult.slice(4)-1]}/${y}`,curto:'no ano',frase:'no ano',comp:`mesmo período de ${+y-1}`}; }
+  if(ST.per==='mes'){ const m=mesSel(), i=ms.indexOf(m); return {a:new Set([i]),b:new Set([i-12]),rot:`só ${rotMes(m)}`,curto:rotMes(m),frase:'em '+rotMes(m),comp:rotMes(ms[i-12])}; }
+  if(ST.per==='tri'){ const t=triSel(), q=+t.slice(5), a=new Set(),b=new Set(); ms.forEach((m,i)=>{ if(chaveTri(m)===t){ a.add(i); b.add(i-12); } });
+    return {a,b,rot:`${rotTri(t)} (${MES[q*3-3]} a ${MES[q*3-1]})`,curto:rotTri(t),frase:'no '+rotTri(t),comp:rotTri((+t.slice(0,4)-1)+'-'+q)}; }
   const y=ST.per, a=new Set(),b=new Set(); ms.forEach((m,i)=>{ if(m.slice(0,4)===y) a.add(i); if(m.slice(0,4)===String(+y-1)) b.add(i); });
-  return {a,b,rot:`ano de ${y}`,curto:y,comp:String(+y-1)};
+  return {a,b,rot:`ano de ${y}`,curto:y,frase:'em '+y,comp:String(+y-1)};
 }
 const chave=r=>ST.nivel==='grupo'?D.meta.cias[r[1]][2]:r[1];
 const nomeEnt=k=>ST.nivel==='grupo'?D.meta.grupos[k][1]:D.meta.cias[k][1];
@@ -655,6 +693,10 @@ function ranking(rows){
   lista.forEach((r,i)=>{ r.pos=i+1; const j=posB.indexOf(r.k); r.posB=j>=0?j+1:null; });
   const merc={emit:tot,emitB:totB,cres:totB>0?tot/totB-1:null,ganho:lista.reduce((s,r)=>s+r.ganho,0),sin:lista.reduce((s,r)=>s+r.sin,0),com:lista.reduce((s,r)=>s+r.com,0)};
   merc.sinist=merc.ganho>0?merc.sin/merc.ganho:null; merc.comis=merc.ganho>0?merc.com/merc.ganho:null;
+  // despesa administrativa: a do balanço do grupo; no mercado, a média ponderada pelo prêmio ganho
+  const jan=D.bal&&D.bal.grupos?daJanela():null;
+  lista.forEach(r=>{ const d=daBalanco(ST.nivel==='grupo'?r.k:D.meta.cias[r.k][2],jan); r.daEst=d==null; r.da=r.daEst?daPct():d; });
+  merc.da=merc.ganho>0?lista.reduce((s,r)=>s+r.ganho*r.da,0)/lista.reduce((s,r)=>s+r.ganho,0):null;
   return {lista,merc,P};
 }
 // série de 12 meses móveis por entidade (prêmio emitido) e por mercado
@@ -674,7 +716,6 @@ addEventListener('resize',moveP);
 function setAba(a){ ST.aba=a; document.querySelectorAll('nav.abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===a)); moveP(); render(); window.scrollTo({top:0}); }
 function filtrosHTML(opts={}){
   const M=D.meta, prim=['vida','prestamista','ap','pessoas_outros','pessoas'], outros=M.linhas.filter(l=>!PESSOAS.includes(l.id)&&l.registros>0).map(l=>l.id).concat(['todas']);
-  const anos=[...new Set(M.meses.map(m=>m.slice(0,4)))].filter(y=>M.meses.filter(m=>m.startsWith(y)).length===12).reverse();
   const ramos=ramosDaLinha(ST.linha);
   const sub=ramos.length>1&&!comp(ST.linha)?`<div class="subramos" role="group" aria-label="Ramos">${ramos.map(i=>`<button class="chip" data-ramo="${i}" aria-pressed="${!ST.ramos||ST.ramos.includes(i)}">${esc(M.ramos[i][1])}</button>`).join('')}</div>`:'';
   return `<div class="filtros">
@@ -682,7 +723,7 @@ function filtrosHTML(opts={}){
     <span class="dica">Ctrl + clique soma linhas</span>
     <span class="sep"></span>
     <div class="ctrl"><select id="linha-outra" aria-label="Outras linhas"><option value="">Outras linhas…</option>${outros.map(id=>`<option value="${id}" ${ST.linha===id?'selected':''}>${esc(nomeLinha(id))}</option>`).join('')}</select></div>
-    <div class="ctrl"><label for="per">Período</label><select id="per"><option value="12m" ${ST.per==='12m'?'selected':''}>12 meses</option><option value="ytd" ${ST.per==='ytd'?'selected':''}>No ano</option>${anos.map(y=>`<option value="${y}" ${ST.per===y?'selected':''}>${y}</option>`).join('')}</select></div>
+    ${perHTML()}
     ${opts.semNivel?'':`<div class="seg" role="group" aria-label="Agrupar por"><button data-nivel="grupo" aria-pressed="${ST.nivel==='grupo'}">Grupos</button><button data-nivel="cia" aria-pressed="${ST.nivel==='cia'}">Empresas</button></div>`}
   </div>${sub}`;
 }
@@ -970,20 +1011,20 @@ async function vMercado(){
   const lider=lista[0], top5=lista.slice(0,5).reduce((s,r)=>s+r.share,0);
   corpo.innerHTML=`
    <section class="abertura">
-    <h1>${esc(nomeLinha(ST.linha))}: ${fV(merc.emit)} em prêmios ${P.curto==='12 meses'?'em 12 meses':P.curto==='no ano'?'no ano':'em '+P.curto}</h1>
+    <h1>${esc(nomeLinha(ST.linha))}: ${fV(merc.emit)} em prêmios ${P.frase}</h1>
     <div class="sub"><span>${esc(P.rot)}</span><span><b class="${cl(merc.cres)}">${fP(merc.cres,1,true)}</b> sobre ${esc(P.comp)}</span><span><b>${lista.length}</b> ${ST.nivel==='grupo'?'grupos':'seguradoras'} com prêmio</span><span>as 5 maiores têm <b>${fP(top5,0)}</b></span></div>
     ${skylineHTML(lista,f)}
    </section>
    <div class="grade">
     <section class="painel"><div class="painel-h"><h2>Ranking</h2><p>${esc(P.rot)} · clique no título de uma coluna para ordenar</p></div>
      <div class="painel-b"><div class="tab-wrap" id="rk-tab">${tabelaRank(lista,f,merc)}</div>
-     <div class="tab-pe"><button type="button" class="lnk" id="rk-mais">${ST.mais?'Mostrar só 15':'Mostrar as 30 maiores'}</button>${daBox()}</div>
-     <p class="nota" style="margin:10px 0 0">Sinistralidade e comissão sobre o prêmio ganho. Combined estimado = sinistralidade + comissão + DA estimada. A ordenação vale entre as 30 maiores em prêmio. Seta: mudança de posição contra ${esc(P.comp)}. Clique numa linha para abrir a seguradora.</p></div></section>
+     <div class="tab-pe"><button type="button" class="lnk" id="rk-mais">${ST.mais?'Mostrar só 15':'Mostrar as 30 maiores'}</button>${lista.some(r=>r.daEst)?daBox():''}</div>
+     <p class="nota" style="margin:10px 0 0">${ST.per==='mes'?'<b>Um mês só oscila bastante</b>; para comparar de verdade, olhe o ano ou os 12 meses. ':''}Sinistralidade, comissão e despesa administrativa sobre o prêmio ganho. A despesa é a do balanço de cada grupo (${esc(daRot())}, todos os ramos juntos)${ST.nivel==='cia'?'; cada empresa usa a do grupo dela':''}. Combined estimado = as três somadas. A ordenação vale entre as 30 maiores em prêmio. Seta: mudança de posição contra ${esc(P.comp)}. Clique numa linha para abrir a seguradora.</p></div></section>
     <div id="foco-card">${focoCard(f,merc,lista)}</div>
    </div>
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Quem cresce</h2><p>prêmio emitido em 12 meses móveis</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-evo" aria-label="Evolução do prêmio das maiores"></canvas></div></div></section>
-    <section class="painel"><div class="painel-h"><h2>Para onde vai o prêmio</h2><p>12 maiores · % do prêmio ganho</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-disp" aria-label="Sinistralidade, comissão e despesa administrativa estimada das maiores seguradoras"></canvas></div><p class="nota" style="margin:6px 0 0">Da menor soma para a maior. Barra que passa da linha de 100% indica prejuízo operacional estimado.</p></div></section>
+    <section class="painel"><div class="painel-h"><h2>Para onde vai o prêmio</h2><p>12 maiores · % do prêmio ganho</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-disp" aria-label="Sinistralidade, comissão e despesa administrativa das maiores seguradoras"></canvas></div><p class="nota" style="margin:6px 0 0">Da menor soma para a maior. Barra que passa da linha de 100% indica prejuízo operacional estimado.</p></div></section>
    </div>`;
   D.mk={rows,lista,f,merc}; acendeMostrador(); icInicia(lista,f);
   desenhaEvo(rows,lista,f); desenhaDisp(lista,f,merc);
@@ -1008,18 +1049,18 @@ function faixaHTML(lista,f){
   return `<div class="faixa-box"><div class="faixa faixa-anim" role="img" aria-label="Participação de mercado">${html}<div class="s claro" style="flex-grow:${Math.max(resto,0)};background:var(--rest)" title="Demais: ${fP(resto)}">${resto>0.07?`<b>Demais</b><small>${fP(resto)}</small>`:''}</div></div>
    <div class="faixa-reg"><span>participação no prêmio emitido</span>${f?`<span class="foco-m"><i></i>${esc(f.nome)}: ${fP(f.share)} · ${f.pos}º lugar</span>`:'<span>escolha uma seguradora em destaque no topo</span>'}</div></div>`;
 }
-const ORD={emit:['Prêmio',r=>r.emit],share:['Participação',r=>r.share],cres:['Cresc.',r=>r.cres],sinist:['Sinistr.',r=>r.sinist],comis:['Comissão',r=>r.comis],comb:['Combined',r=>combDe(r)]};
+const ORD={emit:['Prêmio',r=>r.emit],share:['Partic.',r=>r.share],cres:['Cresc.',r=>r.cres],sinist:['Sinistr.',r=>r.sinist],comis:['Comissão',r=>r.comis],da:['Desp. adm.',r=>r.da],comb:['Combined',r=>combDe(r)]};
 function tabelaRank(lista,f,merc){
   const max=lista[0].share, o=ST.ord&&ORD[ST.ord.c]?ST.ord:{c:'emit',d:-1}, val=ORD[o.c][1];
   // ordena entre as 30 maiores em prêmio (evita seguradora minúscula com +900% no topo)
   let base=lista.slice(0,30).slice().sort((a,b)=>{ const x=val(a), y=val(b); if(!ok(x)) return 1; if(!ok(y)) return -1; return (x-y)*o.d; });
   let vis=base.slice(0,ST.mais?30:15); if(f&&!vis.includes(f)) vis=vis.concat([f]);
   const th=(c,cls='')=>`<th class="ord ${cls}" data-ord="${c}" ${o.c===c?`aria-sort="${o.d<0?'descending':'ascending'}"`:''} title="Ordenar por ${ORD[c][0].toLowerCase()}">${ORD[c][0]}<i>${o.c===c?(o.d<0?'▼':'▲'):'▼'}</i></th>`;
-  return `<table><thead><tr><th class="l"></th><th class="l">Seguradora</th>${th('emit')}${th('share','l')}${th('cres')}${th('sinist')}${th('comis')}${th('comb')}</tr></thead><tbody>
+  return `<table><thead><tr><th class="l"></th><th class="l">Seguradora</th>${th('emit')}${th('share','l')}${th('cres')}${th('sinist')}${th('comis')}${th('da')}${th('comb')}</tr></thead><tbody>
    ${vis.map(r=>{ const d=r.posB?r.posB-r.pos:null, cb=combDe(r);
-     return `<tr class="${r===f?'foco':''}" data-ent="${r.k}"><td class="l pos-n">${r.pos}${d?`<span class="mov ${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</td><td class="l nome" title="${esc(r.nome)}">${logoTile(r.k,46,28)}${esc(r.nome)}</td><td>${fV(r.emit)}</td>
-     <td class="l"><span class="barra" style="width:${Math.max(2,r.share/max*38)}px"></span>${fP(r.share)}</td><td class="${cl(r.cres)}">${fP(r.cres,1,true)}</td><td>${fP(r.sinist,0)}</td><td>${fP(r.comis,0)}</td><td>${ok(cb)?`<span class="selo ${clComb(cb)}">${fP(cb,0)}</span>`:'—'}</td></tr>`; }).join('')}
-   <tr style="cursor:default"><td></td><td class="l"><b>Mercado</b></td><td><b>${fV(merc.emit)}</b></td><td class="l">100%</td><td class="${cl(merc.cres)}"><b>${fP(merc.cres,1,true)}</b></td><td><b>${fP(merc.sinist,0)}</b></td><td><b>${fP(merc.comis,0)}</b></td><td><b class="${clComb(combDe(merc))}">${fP(combDe(merc),0)}</b></td></tr>
+     return `<tr class="${r===f?'foco':''}" data-ent="${r.k}"><td class="l pos-n">${r.pos}${d?`<span class="mov ${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:''}</td><td class="l nome" title="${esc(r.nome)}">${logoTile(r.k,38,24)}${esc(r.nome)}</td><td>${fV(r.emit)}</td>
+     <td class="l"><span class="barra" style="width:${Math.max(2,r.share/max*30)}px"></span>${fP(r.share)}</td><td class="${cl(r.cres)}">${fP(r.cres,1,true)}</td><td>${fP(r.sinist,0)}</td><td>${fP(r.comis,0)}</td><td>${fP(r.da,0)}${marcaEst(r)}</td><td>${ok(cb)?`<span class="selo ${clComb(cb)}">${fP(cb,0)}</span>`:'—'}</td></tr>`; }).join('')}
+   <tr style="cursor:default"><td></td><td class="l"><b>Mercado</b></td><td><b>${fV(merc.emit)}</b></td><td class="l">100%</td><td class="${cl(merc.cres)}"><b>${fP(merc.cres,1,true)}</b></td><td><b>${fP(merc.sinist,0)}</b></td><td><b>${fP(merc.comis,0)}</b></td><td><b>${fP(merc.da,0)}</b></td><td><b class="${clComb(combDe(merc))}">${fP(combDe(merc),0)}</b></td></tr>
   </tbody></table>`;
 }
 // mostrador de traços (0 a 150%): verde abaixo de 100%, vermelho acima
@@ -1047,8 +1088,9 @@ function focoCard(f,merc,lista){
     <div class="cmp"><div class="rot"><span>Crescimento</span><b class="${ok(alvo.cres)&&ok(merc.cres)?(alvo.cres>=merc.cres?'pos':'neg'):''}">${g(alvo.cres)}</b></div><div class="leg">mercado: ${g(merc.cres)} · ${ok(alvo.cres)&&ok(merc.cres)?(alvo.cres>=merc.cres?'cresceu mais que o mercado e ganhou participação':'cresceu menos que o mercado e perdeu participação'):''}</div></div>
     ${linha('Sinistralidade',alvo.sinist,merc.sinist,p0,true)}
     ${linha('Comissão',alvo.comis,merc.comis,p0,true)}
-    ${linha(`Combined estimado <small style="color:var(--muted)">(DA de ${fBR(daPct()*100,1).replace(',0','')}%)</small>`,cb,combDe(merc),p0,true)}
-    <div class="cmp"><div class="rot"><span>Resultado operacional estimado</span><b class="${cl(rs)}">${fVs(rs)}</b></div><div class="leg">prêmio ganho − sinistros − comissões − DA estimada</div></div>
+    ${linha(`Despesa administrativa <small style="color:var(--muted)">(${alvo.daEst?'sem balanço: valor informado':'balanço, '+esc(daRot())})</small>`,alvo.da,merc.da,p0,true)}
+    ${linha('Combined estimado',cb,combDe(merc),p0,true)}
+    <div class="cmp"><div class="rot"><span>Resultado operacional estimado</span><b class="${cl(rs)}">${fVs(rs)}</b></div><div class="leg">prêmio ganho − sinistros − comissões − despesa administrativa</div></div>
    </div>
    <p class="nota" style="margin:16px 0 0">Traço preto: média do mercado. Verde quando a seguradora está melhor que a média.</p></div></section>`;
 }
@@ -1070,23 +1112,23 @@ function desenhaEvo(rows,lista,f){
 function desenhaDisp(lista,f,merc){
   let pts=lista.slice(0,12).filter(r=>ok(combDe(r))); if(f&&ok(combDe(f))&&!pts.includes(f)) pts.push(f);
   pts=pts.slice().sort((a,b)=>combDe(a)-combDe(b));
-  const linhas=pts.concat([{nome:'Mercado',sinist:merc.sinist,comis:merc.comis,merc:true}]), da=daPct();
+  const linhas=pts.concat([{nome:'Mercado',sinist:merc.sinist,comis:merc.comis,da:merc.da,merc:true}]);
   const c1=css('--r1'), c2=css('--r4'), c3=css('--rest');
   const o=optsBase(v=>fP(v,0)); o.indexAxis='y'; o.interaction={mode:'index',intersect:false,axis:'y'};
-  const teto=Math.max(1.1,Math.min(2,Math.max(...linhas.map(r=>(r.sinist||0)+(r.comis||0)+da))*1.05));
+  const teto=Math.max(1.1,Math.min(2,Math.max(...linhas.map(r=>(r.sinist||0)+(r.comis||0)+(r.da||0)))*1.05));
   o.scales.x={stacked:true,min:0,max:teto,grid:{color:css('--line')},border:{display:false},ticks:{color:css('--muted'),callback:v=>fP(v,0),font:{size:11.5}}};
   o.scales.y={stacked:true,grid:{display:false},border:{display:false},ticks:{color:c=>{ const r=linhas[c.index]; return r&&(r===f||r.merc)?css('--ink'):css('--ink2'); },font:c=>{ const r=linhas[c.index]; return {size:12,weight:r&&(r===f||r.merc)?'700':'500'}; }}};
-  o.plugins.tooltip.callbacks={label:c=>' '+c.dataset.label+': '+fP(c.parsed.x,1),footer:it=>{ const r=linhas[it[0].dataIndex]; const cb=(r.sinist||0)+(r.comis||0)+da; return 'Combined estimado: '+fP(cb,1)+(r.merc?'':'\nResultado estimado: '+fVs(resDe(r))); }};
+  o.plugins.tooltip.callbacks={label:c=>' '+c.dataset.label+': '+fP(c.parsed.x,1),footer:it=>{ const r=linhas[it[0].dataIndex]; const cb=(r.sinist||0)+(r.comis||0)+(r.da||0); return 'Combined estimado: '+fP(cb,1)+(r.merc?'':'\nResultado estimado: '+fVs(resDe(r))); }};
   const cem={id:'cem',afterDatasetsDraw(ch){ const {ctx,chartArea:a,scales:{x}}=ch, px=x.getPixelForValue(1); if(px<a.left||px>a.right) return; ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle=css('--down'); ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(px,a.top); ctx.lineTo(px,a.bottom); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=css('--down'); ctx.font="600 11px 'Inter',sans-serif"; ctx.textAlign='center'; ctx.fillText('100%',px,a.top-4); ctx.restore(); }};
   const total={id:'total',afterDatasetsDraw(ch){ const {ctx,scales:{x,y}}=ch; ctx.save(); ctx.font="600 11.5px 'Inter',sans-serif"; ctx.textBaseline='middle';
-    linhas.forEach((r,i)=>{ const cb=(r.sinist||0)+(r.comis||0)+da; ctx.fillStyle=cb<1?css('--up'):css('--down'); ctx.fillText(fP(cb,0),x.getPixelForValue(Math.min(cb,teto))+6,y.getPixelForValue(i)); }); ctx.restore(); }};
+    linhas.forEach((r,i)=>{ const cb=(r.sinist||0)+(r.comis||0)+(r.da||0); ctx.fillStyle=cb<1?css('--up'):css('--down'); ctx.fillText(fP(cb,0),x.getPixelForValue(Math.min(cb,teto))+6,y.getPixelForValue(i)); }); ctx.restore(); }};
   o.layout={padding:{right:40,top:14}};
   const forte=(cor)=>linhas.map(r=>r===f||r.merc?cor:cor+'CC');
   D.charts.disp=new Chart($('#ch-disp'),{type:'bar',data:{labels:linhas.map(r=>r.merc?'Mercado':curtoNome(r.nome)),datasets:[
     {label:'Sinistralidade',data:linhas.map(r=>r.sinist),backgroundColor:c1,borderRadius:{topLeft:6,bottomLeft:6},borderSkipped:false,barPercentage:.72},
     {label:'Comissão',data:linhas.map(r=>r.comis),backgroundColor:c2,barPercentage:.72},
-    {label:`DA estimada (${fBR(da*100,1).replace(',0','')}%)`,data:linhas.map(()=>da),backgroundColor:c3,borderRadius:{topRight:6,bottomRight:6},borderSkipped:false,barPercentage:.72}]},options:o,plugins:[cem,total]});
+    {label:'Desp. adm.',data:linhas.map(r=>r.da),backgroundColor:c3,borderRadius:{topRight:6,bottomRight:6},borderSkipped:false,barPercentage:.72}]},options:o,plugins:[cem,total]});
 }
 
 // ============================ Insure City (3D) ============================
@@ -1316,13 +1358,14 @@ async function vComparar(){
       ['Prêmio ganho',r=>fV(r.ganho),fV(merc.ganho)],['Sinistros',r=>fV(r.sin),fV(merc.sin)],['Sinistralidade',r=>fP(r.sinist),fP(merc.sinist)],['Comissão',r=>fP(r.comis),fP(merc.comis)],
       ['Sinistralidade + comissão',r=>fP((r.sinist??0)+(r.comis??0)),fP((merc.sinist??0)+(merc.comis??0))]]
       .map(([n,fn,m])=>`<tr style="cursor:default"><td class="l">${n}</td>${rs.map(r=>`<td>${fn(r)}</td>`).join('')}<td><b>${m}</b></td></tr>`).join('')}
-    <tr class="sep-est"><td colspan="${rs.length+2}">Estimativas &nbsp;${daBox()}</td></tr>
-    ${[['DA estimada','',r=>fV(r.ganho*daPct()),fV(merc.ganho*daPct())],
+    <tr class="sep-est"><td colspan="${rs.length+2}">Estimativas &nbsp;${rs.some(r=>r.daEst)?daBox():''}</td></tr>
+    ${[['Despesa adm. (% do ganho)','',r=>fP(r.da)+marcaEst(r),fP(merc.da)],
+       ['Despesa adm. estimada','',r=>fV(r.ganho*r.da),fV(merc.ganho*merc.da)],
        ['Combined estimado','',r=>{ const v=combDe(r); return ok(v)?`<span class="selo ${clComb(v)}">${fP(v)}</span>`:'—'; },(v=>ok(v)?`<span class="${clComb(v)}">${fP(v)}</span>`:'—')(combDe(merc))],
        ['Lucro ou prejuízo estimado','res',r=>{ const v=resDe(r); return `<span class="${cl(v)}">${fVs(v)}</span>`; },(v=>`<span class="${cl(v)}">${fVs(v)}</span>`)(resDe(merc))]]
       .map(([n,c,fn,m])=>`<tr class="est ${c}" style="cursor:default"><td class="l">${n}</td>${rs.map(r=>`<td>${fn(r)}</td>`).join('')}<td><b>${m}</b></td></tr>`).join('')}
    </tbody></table></div>
-   <p class="nota" style="margin:12px 0 0">DA estimada: percentual informado × prêmio ganho, igual para todas. Combined estimado = sinistralidade + comissão + DA. Lucro ou prejuízo estimado = prêmio ganho − sinistros − comissões − DA. É um resultado operacional aproximado: não inclui resultado financeiro, resseguro, tributos nem outras despesas, então não é o lucro do balanço.</p></div></section>
+   <p class="nota" style="margin:12px 0 0">Despesa administrativa: a do balanço de cada grupo (${esc(daRot())}), em % do prêmio ganho de todos os ramos juntos, aplicada ao prêmio ganho deste recorte. Combined estimado = sinistralidade + comissão + despesa. Lucro ou prejuízo estimado = prêmio ganho − sinistros − comissões − despesa. É um resultado operacional aproximado: não inclui resultado financeiro, resseguro, tributos nem outras despesas, então não é o lucro do balanço.</p></div></section>
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Participação ao longo do tempo</h2><p>12 meses móveis</p></div><div class="painel-b"><div class="chart"><canvas id="ch-sh"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>Sinistralidade ao longo do tempo</h2><p>12 meses móveis</p></div><div class="painel-b"><div class="chart"><canvas id="ch-si"></canvas></div></div></section>
@@ -1355,6 +1398,7 @@ const SV={visao:'total'};
 function balPeriodo(B){
   if(!B) return null; const ate=D.bal.ate, mesN=+ate.slice(4);
   if(ST.per==='12m') return {t:B.ttm,pl:B.pl,rot:'12 meses até '+rotMes(ate),anual:1};
+  if(ST.per==='tri'||ST.per==='mes') return {t:B.ttm,pl:B.pl,rot:'12 meses até '+rotMes(ate)+' (balanço não abre por mês/tri)',anual:1};
   if(ST.per==='ytd') return B.ytd?{t:B.ytd,pl:B.pl,rot:`jan a ${MES[mesN-1]}/${ate.slice(0,4)}`,anual:12/mesN}:{t:null,pl:B.pl,rot:'no ano'};
   const a=B.anos&&B.anos[ST.per]; return a?{t:a,pl:a.pl,rot:'ano de '+ST.per,anual:1}:{t:null,pl:null,rot:'ano de '+ST.per};
 }
@@ -1364,9 +1408,8 @@ async function vSeguradora(){
   const M=D.meta, app=$('#app');
   const gk=ST.segAlvo??ST.foco;
   const opts=[...M.grupos.keys()].filter(i=>!(M.bancos||[]).includes(i)).sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
-  const anosSel=[...new Set(M.meses.map(m=>m.slice(0,4)))].filter(y=>M.meses.filter(m=>m.startsWith(y)).length===12).reverse();
   app.innerHTML=`<div class="filtros"><div class="ctrl"><label for="seg-alvo">Seguradora</label><select id="seg-alvo">${opts.map(i=>`<option value="${i}" ${i===gk?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('')}</select></div>
-   <div class="ctrl"><label for="per">Período</label><select id="per"><option value="12m" ${ST.per==='12m'?'selected':''}>12 meses</option><option value="ytd" ${ST.per==='ytd'?'selected':''}>No ano</option>${anosSel.map(y=>`<option value="${y}" ${ST.per===y?'selected':''}>${y}</option>`).join('')}</select></div></div>
+   ${perHTML()}</div>
    <div id="s-corpo" class="carregando">Carregando todas as linhas…</div>`;
   if(gk==null){ $('#s-corpo').innerHTML='<div class="vazio">Escolha uma seguradora acima.</div>'; return; }
   const nivelAnt=ST.nivel; ST.nivel='grupo';
@@ -1496,9 +1539,10 @@ function vComo(){
     <li><b>Crescimento:</b> prêmio emitido do período contra o mesmo período do ano anterior. Valores nominais, sem descontar a inflação.</li>
     <li><b>Sinistralidade:</b> sinistros ocorridos ÷ prêmio ganho. Quanto do prêmio voltou para os segurados.</li>
     <li><b>Comissão:</b> despesas de comercialização ÷ prêmio ganho. Quanto ficou com corretores e canais de venda.</li>
-    <li><b>DA estimada:</b> despesa administrativa que você informa, em % do prêmio ganho (15% de início). O mesmo percentual vale para todas as seguradoras, porque o SES não traz essa despesa por ramo.</li>
-    <li><b>Combined estimado:</b> sinistralidade + comissão + DA estimada. Abaixo de 100% sobra margem operacional; acima, falta.</li>
-    <li><b>Lucro ou prejuízo estimado:</b> prêmio ganho − sinistros − comissões − DA estimada. É uma aproximação do resultado operacional: não inclui resultado financeiro, resseguro, tributos nem outras despesas.</li>
+    <li><b>Período:</b> 12 meses, no ano, um trimestre fechado, um mês ou um ano. Sempre contra o mesmo período do ano anterior. Um mês só oscila bastante.</li>
+    <li><b>Despesa administrativa:</b> a do balanço de cada grupo, em % do prêmio ganho. O SES não a traz por ramo, então o percentual é o do grupo inteiro (quem tem previdência carrega também o custo dela). Em mês ou trimestre vale o balanço de 12 meses ou do ano. Onde não há balanço que sirva, entra o percentual que você informa (15% de início), marcado com *.</li>
+    <li><b>Combined estimado:</b> sinistralidade + comissão + despesa administrativa. Abaixo de 100% sobra margem operacional; acima, falta.</li>
+    <li><b>Lucro ou prejuízo estimado:</b> prêmio ganho − sinistros − comissões − despesa administrativa. É uma aproximação do resultado operacional: não inclui resultado financeiro, resseguro, tributos nem outras despesas.</li>
     <li><b>Índice combinado:</b> sinistros, comissões, despesas administrativas, tributos, resseguro e outras despesas operacionais ÷ prêmio ganho, pelo balanço. Abaixo de 100%, a operação de seguros dá lucro antes do resultado financeiro.</li>
     <li><b>Lucro, patrimônio e ROE:</b> do balanço que a seguradora entrega à SUSEP. Lucro de 12 meses ÷ patrimônio líquido.</li></ul>
    <h3>Grupos e empresas</h3><p>"Grupos" soma todas as empresas de um mesmo grupo econômico, como a SUSEP classifica hoje. O histórico também é somado com a composição atual, para comparar o mesmo conjunto de empresas ao longo do tempo. "Empresas" mostra cada seguradora separada.</p>
@@ -2024,6 +2068,8 @@ document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='foco'){ ST.foco=+el.value; salva(); render(); }
   if(el.id==='per'){ ST.per=el.value; salva(); render(); }
+  if(el.id==='per-tri'){ ST.tri=el.value; salva(); render(); }
+  if(el.id==='per-mes'){ ST.mes=el.value; salva(); render(); }
   if(el.id==='linha-outra'&&el.value){ ST.linha=el.value; ST.ramos=null; salva(); render(); }
   if(el.id==='c-add'&&el.value!==''){ ST.comp=(ST.compAtual||[]).filter(k=>k>=0).concat([+el.value]); salva(); render(); }
   if(el.id==='seg-alvo'){ ST.segAlvo=+el.value; render(); }
@@ -2053,7 +2099,7 @@ $('#tema').addEventListener('click',()=>{ const escuro=document.documentElement.
   if(ST.comp&&semBanco.size) ST.comp=ST.comp.filter(k=>ST.nivel==='grupo'?!semBanco.has(k):!(M.cias[k]&&semBanco.has(M.cias[k][2])));
   if(ST.foco==null||!M.grupos[ST.foco]){ let h=M.grupos.findIndex(g=>g[0].startsWith('g:')&&/^(Grupo )?HDI\b/i.test(g[1])); if(h<0) h=M.grupos.findIndex(g=>/^(Grupo )?HDI\b/i.test(g[1])); ST.foco=h>=0?h:null; }
   if(!M.linhas.find(l=>l.id===ST.linha)&&!(comp(ST.linha)&&(comp(ST.linha).ids||[]).every(i=>M.linhas.find(l=>l.id===i)))) ST.linha='vida';
-  if(!['12m','ytd'].includes(ST.per)&&!M.meses.some(m=>m.startsWith(ST.per))) ST.per='12m';
+  if(!['12m','ytd','tri','mes'].includes(ST.per)&&!M.meses.some(m=>m.startsWith(ST.per))) ST.per='12m';
   const opts=[...M.grupos.keys()].filter(i=>!semBanco.has(i)).sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
   $('#foco').innerHTML=opts.map(i=>`<option value="${i}" ${i===ST.foco?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('');
   let aba='corrida'; try{ aba=sessionStorage.getItem('mirante-aba')||aba; sessionStorage.removeItem('mirante-aba'); }catch{}
