@@ -1,0 +1,42 @@
+# Temporário: espera a SUSEP voltar e gera os dados do mapa numa branch de prévia. Não vai para o main.
+name: Previa do mapa (temporaria)
+on:
+  push:
+    branches: [previa-uf-busca]
+permissions:
+  contents: write
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Esperar a SUSEP
+        run: |
+          cat > /tmp/no_ar.py <<'PY'
+          import sys, urllib.request
+          req = urllib.request.Request("https://www2.susep.gov.br/redarq.asp?arq=BaseCompleta.zip", headers={"User-Agent": "Mozilla/5.0"}, method="HEAD")
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  sys.exit(0 if int(r.headers.get("Content-Length") or 0) > 100_000_000 else 1)
+          except Exception as e:
+              print("UF|", e); sys.exit(1)
+          PY
+          for i in $(seq 1 60); do
+            python /tmp/no_ar.py && echo "UF|SUSEP no ar" && exit 0
+            echo "UF|SUSEP ainda fora $i"; sleep 300
+          done
+          exit 1
+      - name: Gerar os dados
+        run: |
+          python pipeline/atualizar.py --forcar --sem-noticias
+          ls docs/data/uf && du -sh docs/data/uf docs/data/sem-bancos/uf
+          git config user.name "robo-mirante"
+          git config user.email "robo-mirante@users.noreply.github.com"
+          git checkout -b previa-uf-dados
+          git add docs/data
+          git commit -m "Prévia: dados do mapa por estado"
+          git push -f origin previa-uf-dados
