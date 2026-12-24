@@ -384,18 +384,33 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .mostrador .meio small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.2}
 .posicao{font:700 56px/.95 var(--f-disp);letter-spacing:-.035em}
 
-/* mapa por estado */
-.uf-grade{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
-@media (max-width:900px){.uf-grade{grid-template-columns:minmax(0,1fr)}}
-.uf-mapa svg{display:block;width:100%;max-height:560px}
-.uf-mapa path{stroke:var(--surface);stroke-width:1.2;cursor:pointer;transition:filter .15s}
-.uf-mapa path:hover{filter:brightness(1.12)}
-.uf-mapa path.on{stroke:var(--ink);stroke-width:2.4}
+/* ===== aba Mapa: o Brasil em 3D ===== */
+.mp-modos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mp-grade{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;margin:0 0 26px;align-items:start}
+@media (max-width:980px){.mp-grade{grid-template-columns:minmax(0,1fr)}}
+.mp-palco{position:relative;height:640px;border-radius:24px;overflow:hidden;background:radial-gradient(90% 70% at 50% 45%,#165066 0%,#0A2F3D 55%,#061D26 100%);box-shadow:var(--shadow);border:1px solid rgba(160,205,215,.35);color:#EAF4F6;touch-action:pan-y;cursor:grab}
+@media (max-width:640px){.mp-palco{height:440px}}
+.mp-palco canvas{display:block;width:100%;height:100%}
+.mp-lab{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font:700 11px/1.15 var(--f-body);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+.mp-lab small{display:block;font:600 10.5px var(--f-body);color:#FFE3A1}
+.mp-tip{position:absolute;pointer-events:none;background:rgba(6,29,38,.94);border:1px solid rgba(217,178,60,.55);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.5;min-width:170px;z-index:3;white-space:nowrap}
+.mp-tip b{display:block;font:600 14px var(--f-disp)}
+.mp-dica{position:absolute;left:18px;bottom:12px;font-size:12px;color:#A3C0C8;pointer-events:none}
+.mp-leg{position:absolute;left:18px;top:14px;font-size:12.5px;color:#CFE0E4;pointer-events:none;max-width:70%}
+.mp-falta{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none}
+.mp-falta{align-items:end;padding-bottom:44px}
+.mp-falta[hidden],.mp-tip[hidden],.mp-svg[hidden]{display:none}
+.mp-falta div{background:rgba(6,29,38,.9);border:1px dashed #D9B23C;border-radius:16px;padding:18px 24px;max-width:420px}
+.mp-falta b{display:block;font:600 18px var(--f-disp);margin-bottom:4px}
+.mp-svg{position:absolute;inset:40px 20px 30px}
+.mp-svg svg{display:block;width:100%;height:100%}
+.mp-svg path{stroke:#0A2F3D;stroke-width:1.2;cursor:pointer}
 .uf-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .uf-tit h3{margin:0;font:600 17px var(--f-disp)}
-.uf-rolo{max-height:520px;overflow:auto}
-.uf-lado table th,.uf-lado table td{padding-left:5px;padding-right:5px}
-.uf-lado td.nome{max-width:170px}
+.uf-rolo{max-height:560px;overflow:auto}
+.mp-lado table th,.mp-lado table td{padding-left:5px;padding-right:5px}
+.mp-lado td.nome{max-width:140px}
+.mp-lado th{white-space:normal;vertical-align:bottom}
 
 /* ===== Insure City: a cidade em 3D ===== */
 .cm-h h2 small{font:500 14px var(--f-body);color:var(--muted);letter-spacing:0;margin-left:8px}
@@ -520,7 +535,7 @@ nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
 .sq .kpi .k,.sq .kpi .v,.sq .kpi .d{display:block}
 .sq .kpi .v{white-space:nowrap}
 .foco-sel label{white-space:nowrap}
-@media (max-width:1240px){nav.abas button{padding:7px 8px;font-size:14px}.marca small{display:none}.foco-sel label{display:none}.foco-sel select{max-width:150px}}
+@media (max-width:1400px){nav.abas button{padding:7px 8px;font-size:14px}.marca small{display:none}.foco-sel label{display:none}.foco-sel select{max-width:150px}}
 .sq td.l{white-space:normal;min-width:150px;max-width:300px}
 .sq td.l.pos-n{min-width:0}
 .sq th{white-space:normal;vertical-align:bottom}
@@ -576,6 +591,7 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="corrida">Corrida</button>
     <button role="tab" data-aba="mercado">Mercado</button>
+    <button role="tab" data-aba="mapa">Mapa</button>
     <button role="tab" data-aba="comparar">Comparar</button>
     <button role="tab" data-aba="seguradora">Seguradora</button>
     <button role="tab" data-aba="resultados">Resultados</button>
@@ -646,7 +662,7 @@ try{ Object.assign(ST,JSON.parse(localStorage.getItem('mirante')||'{}')); }catch
 // filtros gerais: cada combinação tem sua própria pasta de dados, gerada pelo robô (ver pipeline/seguros.py)
 const FILTROS={bancos:true}; try{ Object.assign(FILTROS,JSON.parse(localStorage.getItem('mirante-filtros')||'{}')); }catch{}
 let PASTA=FILTROS.bancos?'':'sem-bancos';
-async function getJSON(p){ if(PASTA&&/^data\/(?!noticias)/.test(p)) p='data/'+PASTA+'/'+p.slice(5); const r=await fetch(p,{cache:'no-cache'}); if(!r.ok) throw new Error(p); return r.json(); }
+async function getJSON(p){ if(PASTA&&/^data\/(?!noticias|corretores|populacao)/.test(p)) p='data/'+PASTA+'/'+p.slice(5); const r=await fetch(p,{cache:'no-cache'}); if(!r.ok) throw new Error(p); return r.json(); }
 
 // ============================ dados ============================
 async function linhaRows(id){
@@ -741,8 +757,8 @@ function filtrosHTML(opts={}){
   </div>${sub}`;
 }
 function render(){
-  Object.values(D.charts).forEach(c=>c&&c.destroy()); D.charts={}; icDestroi();
-  const v={corrida:vCorrida,cidade:vCidade,mercado:vMercado,comparar:vComparar,seguradora:vSeguradora,resultados:vResultados,noticias:vNoticias,como:vComo}[ST.aba];
+  Object.values(D.charts).forEach(c=>c&&c.destroy()); D.charts={}; icDestroi(); mpDestroi();
+  const v={mapa:vMapa,corrida:vCorrida,cidade:vCidade,mercado:vMercado,comparar:vComparar,seguradora:vSeguradora,resultados:vResultados,noticias:vNoticias,como:vComo}[ST.aba];
   document.body.classList.toggle('na-corrida',ST.aba==='corrida');
   v();
 }
@@ -1038,10 +1054,9 @@ async function vMercado(){
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Quem cresce</h2><p>prêmio emitido em 12 meses móveis</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-evo" aria-label="Evolução do prêmio das maiores"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>Para onde vai o prêmio</h2><p>12 maiores · % do prêmio ganho</p></div><div class="painel-b"><div class="chart alto"><canvas id="ch-disp" aria-label="Sinistralidade, comissão e despesa administrativa das maiores seguradoras"></canvas></div><p class="nota" style="margin:6px 0 0">Da menor soma para a maior. Barra que passa da linha de 100% indica prejuízo operacional estimado.</p></div></section>
-   </div>
-   <section class="painel" id="uf-box" style="margin:0 0 26px" hidden></section>`;
+   </div>`;
   D.mk={rows,lista,f,merc}; acendeMostrador(); icInicia(lista,f);
-  desenhaEvo(rows,lista,f); desenhaDisp(lista,f,merc); vMapa();
+  desenhaEvo(rows,lista,f); desenhaDisp(lista,f,merc);
 }
 function curtoNome(n){ return n.replace(/ \(.*\)$/,'').replace(/ (Seguros?|Seguridade|Vida e Previdência)$/,'').replace(/^Zurich Santander( Vida)?$/,'Zurich Sant.'); }
 function skylineHTML(lista,f){
@@ -1353,53 +1368,197 @@ async function icInicia(lista,f){
   caixa.classList.add('pronto'); IC.raf=requestAnimationFrame(quadro);
 }
 
-// ============================ mapa por estado ============================
-// prêmio direto por UF (SES_UF2). Se os arquivos ainda não foram gerados, o painel simplesmente não aparece.
-const UF={modo:'premio',sel:null,arq:{}};
+// ============================ mapa por estado (3D) ============================
+// Corretores: totais públicos da SUSEP (data/corretores.json). População: IBGE (data/populacao-uf.json).
+// Prêmio direto por UF: SES_UF2 (data/uf/<linha>.json). Sem o arquivo, o mapa avisa que falta o dado e não mostra número.
+const UF={modo:null,sel:null,arq:{},dados:null};
+let MP=null;
+const MP_PREMIO=['premio','foco','cres'];
 function ufArq(id){ if(!UF.arq[id]) UF.arq[id]=getJSON('data/uf/'+id+'.json').catch(()=>null); return UF.arq[id]; }
 function carregaMapa(){ if(window.MAPA_BR) return Promise.resolve(); return carregaMapa.p||(carregaMapa.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='mapa-br.js'; s.onload=ok; s.onerror=er; document.head.appendChild(s); })); }
+const fInt=v=>ok(v)?Math.round(v).toLocaleString('pt-BR'):'—';
+const dataBR=d=>d.split('-').reverse().join('/');
+function mpDestroi(){ if(!MP) return; const c=MP; MP=null; cancelAnimationFrame(c.raf); c.ro&&c.ro.disconnect(); c.tira&&c.tira();
+  c.scene.traverse(o=>{ o.geometry&&o.geometry.dispose(); o.material&&[].concat(o.material).forEach(m=>m.dispose()); }); c.renderer.dispose(); try{ c.renderer.forceContextLoss(); }catch{} }
+// os contornos usam só "m" (relativo) e "z"
+function mpAneis(d){ const out=[]; let x=0,y=0,x0=0,y0=0,anel=null,novo=false;
+  for(const t of d.trim().split(/\s+/)){ if(t==='m'){ novo=true; continue; } if(t==='z'){ x=x0; y=y0; continue; }
+    const [dx,dy]=t.split(',').map(Number); x+=dx; y+=dy; if(novo){ anel=[]; out.push(anel); x0=x; y0=y; novo=false; } anel.push([x,y]); }
+  return out.filter(a=>a.length>2); }
+function mpCentro(a){ let s=0,cx=0,cy=0; for(let i=0;i<a.length;i++){ const p=a[i], q=a[(i+1)%a.length], f=p[0]*q[1]-q[0]*p[1]; s+=f; cx+=(p[0]+q[0])*f; cy+=(p[1]+q[1])*f; }
+  return {area:Math.abs(s/2),x:s?cx/(3*s):a[0][0],y:s?cy/(3*s):a[0][1]}; }
+
 async function vMapa(){
+  const app=$('#app'); app.innerHTML='<div class="carregando">Montando o mapa…</div>';
   const ids=comp(ST.linha)?(comp(ST.linha).ids||D.meta.linhas.map(l=>l.id)):[ST.linha];
-  let arqs; try{ [arqs]=await Promise.all([Promise.all(ids.map(ufArq)),carregaMapa()]); }catch{ return; }
-  arqs=arqs.filter(a=>a&&a.rows.length); const box=$('#uf-box'); if(!box||ST.aba!=='mercado'||!arqs.length) return;
-  const P=periodo(), ufs=arqs[0].ufs, n=ufs.length;
-  const at=ufs.map(()=>new Map()), an=ufs.map(()=>0);   // por UF: prêmio de cada entidade no período e total um ano antes
-  for(const a of arqs) for(const r of a.rows){ const atual=P.a.has(r[0]), antes=P.b.has(r[0]); if(!atual&&!antes) continue;
-    const k=ST.nivel==='grupo'?D.meta.cias[r[1]][2]:r[1];
-    for(let j=0;j<n;j++){ const v=r[2+j]; if(!v) continue; if(atual) at[j].set(k,(at[j].get(k)||0)+v); if(antes) an[j]+=v; } }
-  const focoK=ST.foco==null?null:(ST.nivel==='grupo'?ST.foco:[...new Set(at.flatMap(m=>[...m.keys()]))].find(k=>D.meta.cias[k][2]===ST.foco));
-  const est=ufs.map((u,j)=>{ const tot=[...at[j].values()].reduce((s,v)=>s+v,0), top=[...at[j].entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-    const i=top.findIndex(x=>x[0]===focoK);
-    return {u,nome:MAPA_BR.uf[u]?MAPA_BR.uf[u][0]:u,tot,cres:an[j]>0?tot/an[j]-1:null,top,foco:focoK!=null&&tot>0?(at[j].get(focoK)||0)/tot:null,pos:i>=0?i+1:null}; });
-  const brasil=est.reduce((s,e)=>s+e.tot,0); if(!(brasil>0)){ box.hidden=true; return; }
-  if(focoK==null&&UF.modo==='foco') UF.modo='premio';
-  const nomeFoco=ST.foco!=null?D.meta.grupos[ST.foco][1]:'';
-  const val=e=>UF.modo==='premio'?e.tot:UF.modo==='foco'?e.foco:e.cres;
-  const max=Math.max(...est.map(e=>Math.abs(val(e)||0)))||1;
-  const cor=e=>{ const v=val(e); if(!ok(v)) return 'var(--rest)';
-    const base=UF.modo==='premio'?'var(--brand)':UF.modo==='foco'?'var(--focus)':v>=0?'var(--up)':'var(--down)';
-    const f=UF.modo==='cres'?Math.min(1,Math.abs(v)/Math.min(max,.5)):Math.sqrt(Math.max(0,v)/max);
-    return `color-mix(in srgb,${base} ${Math.round(8+92*f)}%,var(--surface2))`; };
-  const fmt=e=>UF.modo==='premio'?fV(e.tot):UF.modo==='foco'?fP(e.foco):fP(e.cres,1,true);
-  const sel=est.find(e=>e.u===UF.sel)||null;
-  const ord=est.slice().sort((a,b)=>(ok(val(b))?val(b):-Infinity)-(ok(val(a))?val(a):-Infinity));
-  const lista=sel?sel.top.slice(0,8):null;
-  const lado=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
-      <p class="nota">${fV(sel.tot)} em prêmios · ${fP(sel.tot/brasil)} do Brasil · <span class="${cl(sel.cres)}">${fP(sel.cres,1,true)}</span>${sel.pos?` · ${esc(nomeFoco)}: ${sel.pos}º (${fP(sel.foco)})`:''}</p>
-      <table><thead><tr><th class="l"></th><th class="l">Maiores no estado</th><th>Prêmio</th><th>Partic.</th></tr></thead><tbody>${lista.map(([k,v],i)=>`<tr class="${ehFoco(k)?'foco':''}" data-ent="${k}"><td class="l pos-n">${i+1}</td><td class="l nome">${logoTile(k,38,24)}${esc(nomeEnt(k))}</td><td>${fV(v)}</td><td>${fP(v/sel.tot)}</td></tr>`).join('')}</tbody></table>`
-    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">clique para ver quem lidera</span></div>
-      <div class="uf-rolo"><table><thead><tr><th class="l">Estado</th><th>Prêmio</th><th>Cresc.</th>${focoK!=null?`<th>${esc(curtoNome(nomeFoco))}</th>`:''}<th class="l">Líder</th></tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${esc(e.u)}</td><td>${fV(e.tot)}</td><td class="${cl(e.cres)}">${fP(e.cres,1,true)}</td>${focoK!=null?`<td>${fP(e.foco)}</td>`:''}<td class="l nome">${e.top.length?esc(curtoNome(nomeEnt(e.top[0][0]))):'—'}</td></tr>`).join('')}</tbody></table></div>`;
-  const modos=[['premio','Prêmio do mercado'],...(focoK!=null?[['foco','Participação: '+curtoNome(nomeFoco)]]:[]),['cres','Crescimento']];
-  box.hidden=false;
-  box.innerHTML=`<div class="painel-h"><h2>Por estado</h2><p>prêmio direto · ${esc(P.rot)}</p></div><div class="painel-b">
-    <div class="seg" role="group" aria-label="O que o mapa mostra">${modos.map(([k,t])=>`<button type="button" data-ufmodo="${k}" aria-pressed="${UF.modo===k}">${esc(t)}</button>`).join('')}</div>
-    <div class="uf-grade"><div class="uf-mapa"><svg viewBox="${MAPA_BR.viewBox}" role="img" aria-label="Mapa do Brasil por estado">${est.map(e=>MAPA_BR.uf[e.u]?`<path d="${MAPA_BR.uf[e.u][1]}" data-uf="${e.u}" class="${sel===e?'on':''}" style="fill:${cor(e)}"><title>${esc(e.nome)}: ${fmt(e)}</title></path>`:'').join('')}</svg></div>
-    <div class="uf-lado">${lado}</div></div>
-    <p class="nota" style="margin:10px 0 0">Tabela da SUSEP por estado (prêmio direto): os totais podem diferir um pouco do ranking acima${ST.ramos?' e o mapa não separa os sub-ramos marcados':''}. ${UF.modo==='premio'?'Quanto mais forte a cor, mais prêmio.':UF.modo==='foco'?'Quanto mais forte a cor, maior a participação.':'Verde cresceu, vermelho caiu.'} Contornos: svg-maps (CC BY 4.0).</p></div>`;
+  let cor,pop,arqs;
+  try{ [cor,pop,arqs]=await Promise.all([getJSON('data/corretores.json').catch(()=>null),getJSON('data/populacao-uf.json').catch(()=>null),Promise.all(ids.map(ufArq)),carregaMapa(),carregaLogos()]); }
+  catch{ if(ST.aba==='mapa') app.innerHTML='<div class="vazio">Não deu para carregar o mapa. Atualize a página.</div>'; return; }
+  if(ST.aba!=='mapa') return; mpDestroi();
+  arqs=arqs.filter(a=>a&&a.rows.length);
+  UF.dados={cor,pop,arqs};
+  const focoNome=ST.foco!=null?D.meta.grupos[ST.foco][1]:'';
+  if(!UF.modo) UF.modo=arqs.length||!cor?'premio':'corr';
+  if(UF.modo==='foco'&&ST.foco==null) UF.modo='premio';
+  const premio=MP_PREMIO.includes(UF.modo);
+  const modos=[...(cor?[['corr','Corretores'],...(pop?[['hab','Habitantes por corretor']]:[])]:[]),['premio','Prêmio'],...(ST.foco!=null&&arqs.length?[['foco','Participação: '+curtoNome(focoNome)]]:[]),...(arqs.length?[['cres','Crescimento']]:[])];
+  app.innerHTML=(premio?filtrosHTML():'')+`<section class="abertura"><h1>O Brasil, estado por estado</h1>
+     <div class="mp-modos"><div class="seg" role="group" aria-label="O que o mapa mostra">${modos.map(([k,t])=>`<button type="button" data-ufmodo="${k}" aria-pressed="${UF.modo===k}">${esc(t)}</button>`).join('')}</div></div></section>
+   <div class="mp-grade" style="margin-top:22px">
+     <section class="mp-palco" id="mp-palco"><canvas id="mp-cv" aria-label="Mapa do Brasil em 3D. Os mesmos números estão na tabela ao lado."></canvas><div class="mp-svg" id="mp-svg" hidden></div><div id="mp-labs"></div><div class="mp-leg" id="mp-leg"></div><div class="mp-tip" id="mp-tip" hidden></div><div class="mp-falta" id="mp-falta" hidden><div><b>Falta o dado de prêmio por estado</b>A base da SUSEP está fora do ar. Nenhum número aqui até ela voltar.</div></div><div class="mp-dica">arraste para girar · clique num estado</div></section>
+     <section class="painel mp-lado"><div class="painel-b" id="mp-lado" style="padding-top:18px"></div></section>
+   </div>`;
+  mpPinta(); mpInicia();
 }
+
+// números de cada estado no modo atual
+function mpCalc(){
+  const {cor,pop,arqs}=UF.dados, m=UF.modo, premio=MP_PREMIO.includes(m);
+  let est=Object.keys(MAPA_BR.uf).map(u=>({u,nome:MAPA_BR.uf[u][0]}));
+  if(!premio){
+    for(const e of est){ e.reg=cor.uf[e.u]; e.pop=pop?pop.uf[e.u]:null; e.hab=e.pop&&e.reg?e.pop/e.reg:null; e.parte=e.reg/cor.total; e.v=m==='corr'?e.reg:e.hab; e.fmt=m==='corr'?fInt(e.reg):fInt(e.hab); }
+  } else {
+    const P=periodo();
+    if(arqs.length){
+      const ufs=arqs[0].ufs, at=ufs.map(()=>new Map()), an=ufs.map(()=>0);
+      for(const a of arqs) for(const r of a.rows){ const atual=P.a.has(r[0]), antes=P.b.has(r[0]); if(!atual&&!antes) continue;
+        const k=ST.nivel==='grupo'?D.meta.cias[r[1]][2]:r[1];
+        for(let j=0;j<ufs.length;j++){ const v=r[2+j]; if(!v) continue; if(atual) at[j].set(k,(at[j].get(k)||0)+v); if(antes) an[j]+=v; } }
+      const focoK=ST.foco==null?null:(ST.nivel==='grupo'?ST.foco:[...new Set(at.flatMap(x=>[...x.keys()]))].find(k=>D.meta.cias[k][2]===ST.foco));
+      for(const e of est){ const j=ufs.indexOf(e.u), tot=[...at[j].values()].reduce((s,v)=>s+v,0); e.tot=tot; e.cres=an[j]>0?tot/an[j]-1:null;
+        e.top=[...at[j].entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]); const i=e.top.findIndex(x=>x[0]===focoK); e.pos=i>=0?i+1:null;
+        e.foco=focoK!=null&&tot>0?(at[j].get(focoK)||0)/tot:null;
+        e.v=m==='premio'?e.tot:m==='foco'?e.foco:e.cres; e.fmt=m==='premio'?fV(e.tot):m==='foco'?fP(e.foco):fP(e.cres,1,true); }
+      if(!est.some(e=>e.tot>0)) est.forEach(e=>{ e.v=null; e.fmt=''; });
+    } else est.forEach(e=>{ e.v=null; e.fmt=''; });
+  }
+  const max=Math.max(...est.map(e=>Math.abs(e.v||0)))||1;
+  const mistura=(a,b,f)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+  for(const e of est){
+    if(!ok(e.v)){ e.alt=.5; e.cor='#3A6676'; continue; }
+    const r=Math.abs(e.v)/(m==='cres'?Math.min(max,.5):max), f=Math.min(1,m==='hab'||m==='cres'?r:Math.sqrt(r));
+    e.alt=.7+9.3*f;
+    e.cor=m==='cres'?mistura('5C8796',e.v>=0?'2FBF7E':'E0594F',.35+.65*f):f<.45?mistura('2B7590','35C3B4',f/.45):mistura('35C3B4','F7C53D',(f-.45)/.55);
+  }
+  return est;
+}
+
+// painel ao lado, legenda, rótulos (o 3D muda sem ser recriado)
+function mpPinta(){
+  if(!UF.dados||!$('#mp-lado')) return;
+  const est=mpCalc(), m=UF.modo, {cor,pop,arqs}=UF.dados, premio=MP_PREMIO.includes(m), P=premio?periodo():null;
+  UF.est=new Map(est.map(e=>[e.u,e]));
+  const sel=UF.sel&&UF.est.get(UF.sel), ord=est.slice().sort((a,b)=>(ok(b.v)?b.v:-Infinity)-(ok(a.v)?a.v:-Infinity));
+  $('#mp-leg').textContent=premio?(arqs.length?`Prêmio direto · ${P.rot}. ${m==='premio'?'Quanto mais alto, mais prêmio.':m==='foco'?'Quanto mais alto, maior a participação.':'Verde cresceu, vermelho caiu; a altura é o tamanho da variação.'}`:''):
+    m==='corr'?`Registros de corretores na SUSEP em ${dataBR(cor.atualizado)}. Quanto mais alto, mais registros.`:'Habitantes por registro de corretor. Quanto mais alto, mais gente para cada um.';
+  $('#mp-falta').hidden=!(premio&&!arqs.length);
+  let h;
+  if(premio&&!arqs.length) h=`<div class="uf-tit"><h3>Prêmio por estado</h3></div><p class="nota">Falta o dado: a base completa da SUSEP, de onde sai o prêmio por estado, está fora do ar. A tabela entra quando ela voltar.</p>`;
+  else if(!premio){
+    const rank=(k,dir)=>est.slice().sort((a,b)=>dir*(b[k]-a[k])).findIndex(e=>e===sel)+1;
+    h=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
+      <table><tbody><tr style="cursor:default"><td class="l">Registros de corretores</td><td><b>${fInt(sel.reg)}</b></td><td class="nota">${rank('reg',1)}º de 27</td></tr>
+      <tr style="cursor:default"><td class="l">Parte do Brasil</td><td><b>${fP(sel.parte,sel.parte<.01?2:1)}</b></td><td></td></tr>
+      ${sel.pop?`<tr style="cursor:default"><td class="l">População (IBGE)</td><td><b>${fInt(sel.pop)}</b></td><td></td></tr><tr style="cursor:default"><td class="l">Habitantes por registro</td><td><b>${fInt(sel.hab)}</b></td><td class="nota">${rank('hab',1)}º de 27</td></tr>`:''}</tbody></table>`
+    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">Brasil: ${fInt(cor.total)} registros</span></div>
+      <div class="uf-rolo"><table><thead><tr><th class="l">Estado</th><th>Registros</th><th>Parte do Brasil</th>${pop?'<th>Habitantes por registro</th>':''}</tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${esc(e.nome)}</td><td>${fInt(e.reg)}</td><td>${fP(e.parte,e.parte<.01?2:1)}</td>${pop?`<td>${fInt(e.hab)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+    h+=`<p class="nota" style="margin:12px 0 0">Fontes: <a href="https://www2.susep.gov.br/safe/Corretores/estatisticas" target="_blank" rel="noopener">SUSEP, estatísticas de corretores</a> (${fInt(cor.pf)} pessoas físicas e ${fInt(cor.pj)} corretoras)${pop?`; IBGE, estimativa da população em ${dataBR(pop.ref)}`:''}.</p>`;
+  } else {
+    const brasil=est.reduce((s,e)=>s+(e.tot||0),0), focoNome=ST.foco!=null?D.meta.grupos[ST.foco][1]:'', temFoco=est.some(e=>ok(e.foco));
+    h=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
+      <p class="nota">${fV(sel.tot)} em prêmios · ${fP(sel.tot/brasil)} do Brasil · <span class="${cl(sel.cres)}">${fP(sel.cres,1,true)}</span>${sel.pos?` · ${esc(focoNome)}: ${sel.pos}º (${fP(sel.foco)})`:''}</p>
+      <table><thead><tr><th class="l"></th><th class="l">Maiores no estado</th><th>Prêmio</th><th>Partic.</th></tr></thead><tbody>${sel.top.slice(0,8).map(([k,v],i)=>`<tr class="${ehFoco(k)?'foco':''}" data-ent="${k}"><td class="l pos-n">${i+1}</td><td class="l nome">${logoTile(k,38,24)}${esc(nomeEnt(k))}</td><td>${fV(v)}</td><td>${fP(v/sel.tot)}</td></tr>`).join('')}</tbody></table>`
+    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">clique para ver quem lidera</span></div>
+      <div class="uf-rolo"><table><thead><tr><th class="l">UF</th><th>Prêmio</th><th>Cresc.</th>${temFoco?`<th>${esc(curtoNome(focoNome))}</th>`:''}<th class="l">Líder</th></tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${e.u}</td><td>${fV(e.tot)}</td><td class="${cl(e.cres)}">${fP(e.cres,1,true)}</td>${temFoco?`<td>${fP(e.foco)}</td>`:''}<td class="l nome">${e.top.length?esc(curtoNome(nomeEnt(e.top[0][0]))):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    h+=`<p class="nota" style="margin:12px 0 0">Fonte: SUSEP, prêmio direto por estado. Os totais podem diferir um pouco do ranking por ramo.</p>`;
+  }
+  $('#mp-lado').innerHTML=h;
+  if(MP) mpAplica(); else mp2d();
+}
+// sem WebGL: o mesmo mapa em 2D
+function mp2d(){ const box=$('#mp-svg'); if(!box||box.hidden) return;
+  box.innerHTML=`<svg viewBox="${MAPA_BR.viewBox}" role="img" aria-label="Mapa do Brasil">${[...UF.est.values()].map(e=>`<path d="${MAPA_BR.uf[e.u][1]}" data-uf="${e.u}" style="fill:${e.cor}"><title>${esc(e.nome)}${e.fmt?': '+e.fmt:''}</title></path>`).join('')}</svg>`; }
+
+async function mpInicia(){
+  const palco=$('#mp-palco'), cv=$('#mp-cv'); if(!palco||!cv) return;
+  const falha=()=>{ cv.hidden=true; $('#mp-svg').hidden=false; mp2d(); };
+  try{ await carregaThree(); }catch{ falha(); return; }
+  if(ST.aba!=='mapa'||!document.body.contains(cv)) return;
+  const T=window.THREE; let renderer;
+  try{ renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); }catch{ falha(); return; }
+  mpDestroi();
+  const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(30,1,1,600);
+  scene.add(new T.HemisphereLight(0xEAF6FF,0x163544,1.55));
+  const sol=new T.DirectionalLight(0xFFF3D6,2.1); sol.position.set(-30,48,22); sol.castShadow=true;
+  { const s=sol.shadow.camera; s.left=-45; s.right=45; s.top=45; s.bottom=-45; s.near=5; s.far=140; sol.shadow.mapSize.set(2048,2048); sol.shadow.bias=-.0005; sol.shadow.normalBias=.04; } scene.add(sol);
+  const chao=new T.Mesh(new T.PlaneGeometry(220,220),new T.ShadowMaterial({opacity:.38})); chao.rotation.x=-Math.PI/2; chao.position.y=-.02; chao.receiveShadow=true; scene.add(chao);
+  const grade=new T.GridHelper(160,40,0x2C6478,0x1B4A5B); grade.position.y=-.05; grade.material.transparent=true; grade.material.opacity=.45; scene.add(grade);
+  const E=10, [, ,W,H]=MAPA_BR.viewBox.split(' ').map(Number), px=x=>(x-W/2)/E, pz=y=>(y-H/2)/E;
+  const estados=new Map(), alvos=[], labs=$('#mp-labs'); labs.innerHTML='';
+  for(const [u,[,d]] of Object.entries(MAPA_BR.uf)){
+    const aneis=mpAneis(d), formas=aneis.map(a=>new T.Shape(a.map(p=>new T.Vector2(px(p[0]),-pz(p[1])))));
+    const geo=new T.ExtrudeGeometry(formas,{depth:1,bevelEnabled:false}); geo.rotateX(-Math.PI/2);
+    const topo=new T.MeshStandardMaterial({roughness:.55,metalness:.1}), lado=new T.MeshStandardMaterial({roughness:.7,metalness:.15});
+    const mesh=new T.Mesh(geo,[topo,lado]); mesh.castShadow=mesh.receiveShadow=true; mesh.userData.u=u; scene.add(mesh); alvos.push(mesh);
+    const linhas=new T.Group(); aneis.forEach(a=>linhas.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(a.map(p=>new T.Vector3(px(p[0]),0,pz(p[1])))),new T.LineBasicMaterial({color:0xDDF3F8,transparent:true,opacity:.55})))); scene.add(linhas);
+    const c=aneis.map(mpCentro).sort((a,b)=>b.area-a.area)[0];
+    const lab=document.createElement('div'); lab.className='mp-lab'; labs.append(lab);
+    estados.set(u,{mesh,topo,lado,linhas,lab,x:px(c.x),z:pz(c.y),area:c.area,h:calmo?1:.05,alvo:1,sobe:0}); }
+  const M=MP={renderer,scene,cam,estados,sujo:true,az:0,azAlvo:0,el:.8,elAlvo:.8,dist:100,quieto:0,hover:null};
+  const v=new T.Vector3(), centro=new T.Vector3(0,0,1);
+  const poe=(d,az,el)=>{ cam.position.set(centro.x+d*Math.sin(az)*Math.cos(el),d*Math.sin(el),centro.z+d*Math.cos(az)*Math.cos(el)); cam.lookAt(centro); cam.updateMatrixWorld(); };
+  const mede=()=>{ const w=palco.clientWidth, h=palco.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+    let lo=20, hi=500; for(let i=0;i<24;i++){ const d=(lo+hi)/2; poe(d,0,.8); let cabe=true;
+      for(const x of [-W/2/E,W/2/E]) for(const z of [-H/2/E,H/2/E]){ v.set(x*.96,2,z*.96).project(cam); if(Math.abs(v.x)>.95||v.y>.86||v.y<-.9) cabe=false; } if(cabe) hi=d; else lo=d; }
+    M.dist=hi; M.sujo=true; };
+  // arrasto, mouse em cima e clique
+  const raio=new T.Raycaster(), ptr=new T.Vector2(); let baixo=null, andou=0;
+  const acha=ev=>{ const r=cv.getBoundingClientRect(); ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1); raio.setFromCamera(ptr,cam); const h=raio.intersectObjects(alvos,false)[0]; return h?h.object.userData.u:null; };
+  const dica=(u,ev)=>{ const t=$('#mp-tip'); if(!t) return; const e=u&&UF.est.get(u); if(!e){ t.hidden=true; return; }
+    const premio=MP_PREMIO.includes(UF.modo);
+    t.innerHTML=`<b>${esc(e.nome)}</b>`+(premio?(ok(e.v)?`${fV(e.tot)} em prêmios<br>crescimento ${fP(e.cres,1,true)}${ok(e.foco)?`<br>destaque: ${fP(e.foco)}`:''}`:'sem dado de prêmio'):`${fInt(e.reg)} registros (${fP(e.parte,e.parte<.01?2:1)})${e.hab?`<br>${fInt(e.hab)} habitantes por registro`:''}`);
+    t.hidden=false; const r=palco.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+    t.style.left=Math.max(6,Math.min(r.width-t.offsetWidth-6,x+14))+'px'; t.style.top=Math.max(6,Math.min(r.height-t.offsetHeight-6,y+14))+'px'; };
+  cv.addEventListener('pointerdown',ev=>{ baixo={x:ev.clientX,y:ev.clientY}; andou=0; try{ cv.setPointerCapture(ev.pointerId); }catch{} });
+  cv.addEventListener('pointermove',ev=>{ M.quieto=performance.now();
+    if(baixo){ const dx=ev.clientX-baixo.x, dy=ev.clientY-baixo.y; andou+=Math.abs(dx)+Math.abs(dy); baixo={x:ev.clientX,y:ev.clientY};
+      M.azAlvo=Math.max(-.9,Math.min(.9,M.azAlvo-dx*.006)); if(ev.pointerType==='mouse') M.elAlvo=Math.max(.5,Math.min(1.35,M.elAlvo+dy*.005)); $('#mp-tip').hidden=true; return; }
+    const u=acha(ev); if(u!==M.hover){ M.hover=u; M.sujo=true; } cv.style.cursor=u?'pointer':'grab'; dica(u,ev); });
+  cv.addEventListener('pointerup',ev=>{ const foi=baixo; baixo=null; if(!foi||andou>8) return; const u=acha(ev); UF.sel=u===UF.sel?null:u; mpPinta(); });
+  cv.addEventListener('pointercancel',()=>{ baixo=null; });
+  cv.addEventListener('pointerleave',()=>{ M.hover=null; M.sujo=true; $('#mp-tip')&&($('#mp-tip').hidden=true); });
+  M.ro=new ResizeObserver(mede); M.ro.observe(palco); mede(); mpAplica();
+  let ult=performance.now();
+  const quadro=agora=>{ if(MP!==M) return; M.raf=requestAnimationFrame(quadro); const dt=Math.min(.05,(agora-ult)/1000); ult=agora;
+    const k=calmo?1:1-Math.pow(.004,dt); let mexe=M.sujo;
+    const balanco=calmo||baixo||M.hover||agora-M.quieto<4000?0:Math.sin(agora/5200)*.09;
+    const az=M.az+(M.azAlvo+balanco-M.az)*k, el=M.el+(M.elAlvo-M.el)*k; if(Math.abs(az-M.az)>1e-5||Math.abs(el-M.el)>1e-5) mexe=true; M.az=az; M.el=el;
+    for(const [u,s] of estados){ const sobe=(M.hover===u?.9:0)+(UF.sel===u?1.8:0), h=s.h+(s.alvo-s.h)*k, y=s.sobe+(sobe-s.sobe)*k;
+      if(Math.abs(h-s.h)>1e-4||Math.abs(y-s.sobe)>1e-4) mexe=true; s.h=h; s.sobe=y; }
+    if(!mexe) return; M.sujo=false;
+    for(const s of estados.values()){ s.mesh.scale.y=s.h; s.mesh.position.y=s.sobe; s.linhas.position.y=s.h+s.sobe+.03; }
+    poe(M.dist,M.az,M.el); renderer.render(scene,cam);
+    // rótulos: os maiores valores primeiro; o que ficaria em cima de outro some
+    const w=palco.clientWidth, hh=palco.clientHeight, postos=[];
+    const fila=[...estados.entries()].sort((a,b)=>{ const x=UF.est.get(a[0]), y=UF.est.get(b[0]); return (b[0]===UF.sel)-(a[0]===UF.sel)||(y.v||0)-(x.v||0)||b[1].area-a[1].area; });
+    for(const [u,s] of fila){ v.set(s.x,s.h+s.sobe+.2,s.z).project(cam); const x=(v.x+1)/2*w, y=(1-v.y)/2*hh, lw=s.lab.offsetWidth||24, lh=s.lab.offsetHeight||24;
+      const cx={l:x-lw/2,r:x+lw/2,t:y-lh/2,b:y+lh/2}, bate=postos.some(p=>cx.l<p.r&&cx.r>p.l&&cx.t<p.b&&cx.b>p.t);
+      s.lab.style.visibility=bate?'hidden':'visible'; if(!bate) postos.push(cx); s.lab.style.transform=`translate(${cx.l}px,${cx.t}px)`; } };
+  M.raf=requestAnimationFrame(quadro);
+}
+// leva alturas, cores e rótulos do modo atual para o 3D
+function mpAplica(){ if(!MP||!UF.est) return; const T=window.THREE, estreito=$('#mp-palco').clientWidth<600;
+  for(const [u,s] of MP.estados){ const e=UF.est.get(u); s.alvo=e.alt; s.topo.color.set(e.cor); s.lado.color.set(e.cor).multiplyScalar(.62);
+    s.lab.innerHTML=e.u+(e.fmt&&!estreito?`<small>${e.fmt}</small>`:''); }
+  MP.sujo=true; }
 document.addEventListener('click',e=>{
-  const m=e.target.closest('[data-ufmodo]'); if(m){ UF.modo=m.dataset.ufmodo; vMapa(); return; }
-  const u=e.target.closest('[data-uf]'); if(u){ UF.sel=u.dataset.uf||null; vMapa(); }
+  const m=e.target.closest('[data-ufmodo]'); if(m){ const antes=MP_PREMIO.includes(UF.modo); UF.modo=m.dataset.ufmodo;
+    if(antes!==MP_PREMIO.includes(UF.modo)){ render(); return; }
+    document.querySelectorAll('[data-ufmodo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ufmodo===UF.modo)); mpPinta(); return; }
+  const u=e.target.closest('[data-uf]'); if(u&&ST.aba==='mapa'){ UF.sel=u.dataset.uf||null; mpPinta(); }
 });
 // ============================ comparar ============================
 async function vComparar(){
@@ -1607,6 +1766,7 @@ function vComo(){
     <li><b>Lucro ou prejuízo estimado:</b> prêmio ganho − sinistros − comissões − despesa administrativa. É uma aproximação do resultado operacional: não inclui resultado financeiro, resseguro, tributos nem outras despesas.</li>
     <li><b>Índice combinado:</b> sinistros, comissões, despesas administrativas, tributos, resseguro e outras despesas operacionais ÷ prêmio ganho, pelo balanço. Abaixo de 100%, a operação de seguros dá lucro antes do resultado financeiro.</li>
     <li><b>Lucro, patrimônio e ROE:</b> do balanço que a seguradora entrega à SUSEP. Lucro de 12 meses ÷ patrimônio líquido.</li></ul>
+   <h3>Mapa</h3><p><b>Corretores:</b> registros ativos na SUSEP por estado, somando pessoas físicas e corretoras. <b>Habitantes por registro:</b> população estimada pelo IBGE ÷ registros; quanto maior, menos corretor para cada morador. <b>Prêmio por estado:</b> prêmio direto da base da SUSEP, quando ela está disponível.</p>
    <h3>Grupos e empresas</h3><p>"Grupos" soma todas as empresas de um mesmo grupo econômico, como a SUSEP classifica hoje. O histórico também é somado com a composição atual, para comparar o mesmo conjunto de empresas ao longo do tempo. "Empresas" mostra cada seguradora separada.</p>
    <h3>Linhas de negócio</h3><p>Cada ramo da SUSEP entra em uma linha. Vida reúne vida em grupo, vida individual e os ramos de vida em extinção. Prestamista e acidentes pessoais ficam separados. Previdência (VGBL e PGBL) e DPVAT não entram. Dentro de cada linha você pode marcar e desmarcar os ramos.</p>
    <h3>Notícias</h3><p>Buscadas todo dia no Google Notícias pelo nome de cada grupo grande. O tema (produto, marketing, resultado…) é identificado pelas palavras do título.</p>

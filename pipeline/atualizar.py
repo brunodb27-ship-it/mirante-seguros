@@ -11,6 +11,7 @@ Uso:  python pipeline/atualizar.py            (tudo)
 import argparse, csv, io, json, os, re, sys, tempfile, time, urllib.request, urllib.parse, zipfile, email.utils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seguros  # aba Resultados (lucro no formato Siscorp, crescimento e projeções)
+import corretores  # aba Mapa (corretores por estado)
 from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -588,6 +589,7 @@ def main():
                         seguros.gerar(z, ass)
     if not a.so_noticias:
         seguros.atualizar_ipca()
+        corretores.atualizar(DADOS)
     if meta and not a.sem_noticias:
         atualizar_noticias(meta)
     if susep_fora:
