@@ -1,0 +1,17 @@
+# Temporário: inspeção da fonte de corretores. Não vai para o main.
+name: Inspecao temporaria de corretores
+on:
+  push:
+    branches: [previa-corretores-busca]
+permissions:
+  contents: read
+jobs:
+  olhar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -I .github/tmp-corretores/inspeciona.py
