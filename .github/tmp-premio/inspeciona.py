@@ -1,4 +1,4 @@
-"""Temporário: testa o link que a página oficial do SES oferece (24/12)."""
+"""Temporário: testa o link que a página oficial do SES oferece (24/12, segundo pedido)."""
 import urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (painel-seguradoras; dados publicos SES/SUSEP)"}
 u = "https://www2.susep.gov.br/redarq.asp?arq=BaseCompleta%2ezip"
