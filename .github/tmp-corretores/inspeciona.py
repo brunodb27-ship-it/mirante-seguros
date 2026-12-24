@@ -14,17 +14,15 @@ def pega(u):
 st, tipo, html = pega(BASE)
 print("EST| pagina", st, tipo, len(html))
 scripts = re.findall(r'<script[^>]+src="([^"]+)"', html) + re.findall(r'<link[^>]+href="([^"]+\.js)"', html)
-for s in scripts:
-    u = urllib.parse.urljoin("https://www2.susep.gov.br/safe/Corretores/", s)
-    print("EST| script", u)
-    if not u.startswith("https://www2.susep.gov.br/"):
-        continue
-    try:
-        _, _, js = pega(u)
-    except Exception as e:
-        print("EST|   falhou", e)
-        continue
-    for m in re.finditer(r"(?i)(estatistic|/api/|registrosporestado|porestado)", js):
-        print("EST|   ", js[max(0, m.start() - 100): m.end() + 120].replace("\n", " "))
-for m in re.finditer(r"(?i)(estatistic|/api/|porestado)", html):
-    print("EST| html", html[max(0, m.start() - 100): m.end() + 120].replace("\n", " "))
+_, _, env = pega("https://www2.susep.gov.br/safe/Corretores/env.js")
+print("EST| env", " ".join(env.split())[:1500])
+main = [s for s in scripts if "main." in s][0]
+_, _, js = pega(urllib.parse.urljoin("https://www2.susep.gov.br/safe/Corretores/", main))
+for m in list(re.finditer(r"recuperarTodas", js))[:4]:
+    print("EST| fn", js[max(0, m.start() - 300): m.end() + 300].replace("\n", " "))
+# a página pede os números a esta rota pública; tenta as formas prováveis e mostra só o começo e as somas
+import json
+base = re.search(r"apiGatewayUrl\W+(https://[^\"']+)", env)
+print("EST| base", base and base.group(1))
+for m in list(re.finditer(r"(?i)[\"'](corretores?/)?estatisticas?[^\"']{0,40}[\"']", js))[:10]:
+    print("EST| rota", m.group(0))
