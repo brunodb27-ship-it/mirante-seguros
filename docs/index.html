@@ -391,8 +391,13 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .mp-palco{position:relative;height:640px;border-radius:24px;overflow:hidden;background:radial-gradient(90% 70% at 50% 45%,#165066 0%,#0A2F3D 55%,#061D26 100%);box-shadow:var(--shadow);border:1px solid rgba(160,205,215,.35);color:#EAF4F6;touch-action:pan-y;cursor:grab}
 @media (max-width:640px){.mp-palco{height:440px}}
 .mp-palco canvas{display:block;width:100%;height:100%}
+#mp-labs{position:absolute;inset:0;pointer-events:none}
 .mp-lab{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font:700 11px/1.15 var(--f-body);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);white-space:nowrap}
 .mp-lab small{display:block;font:600 10.5px var(--f-body);color:#FFE3A1}
+.mp-lab.fora small{display:inline;margin-left:4px}
+.mp-fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mp-fios line{stroke:rgba(221,243,248,.6);stroke-width:1}
+.mp-fios circle{fill:#DDF3F8}
 .mp-tip{position:absolute;pointer-events:none;background:rgba(6,29,38,.94);border:1px solid rgba(217,178,60,.55);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.5;min-width:170px;z-index:3;white-space:nowrap}
 .mp-tip b{display:block;font:600 14px var(--f-disp)}
 .mp-dica{position:absolute;left:18px;bottom:12px;font-size:12px;color:#A3C0C8;pointer-events:none}
@@ -535,7 +540,7 @@ nav.abas.com-pilula button[aria-selected="true"]{background:none;color:#FFFFFF}
 .sq .kpi .k,.sq .kpi .v,.sq .kpi .d{display:block}
 .sq .kpi .v{white-space:nowrap}
 .foco-sel label{white-space:nowrap}
-@media (max-width:1400px){nav.abas button{padding:7px 8px;font-size:14px}.marca small{display:none}.foco-sel label{display:none}.foco-sel select{max-width:150px}}
+@media (min-width:1px){nav.abas button{padding:7px 8px;font-size:14px}.marca small{display:none}.foco-sel label{display:none}.foco-sel select{max-width:150px}}
 .sq td.l{white-space:normal;min-width:150px;max-width:300px}
 .sq td.l.pos-n{min-width:0}
 .sq th{white-space:normal;vertical-align:bottom}
@@ -1374,6 +1379,9 @@ async function icInicia(lista,f){
 const UF={modo:null,sel:null,arq:{},dados:null};
 let MP=null;
 const MP_PREMIO=['premio','foco','cres'];
+// estados pequenos demais para o rótulo: [x, z] no mapa, para onde ele vai (um fio liga ao estado)
+const MP_FORA={RN:[34,-18.6],PB:[34,-14.6],PE:[34,-10.6],AL:[34,-6.6],SE:[34,-2.6],ES:[28,6.6]};
+const MP_DESLOCA={GO:[5,0],DF:[12,-.6]};
 function ufArq(id){ if(!UF.arq[id]) UF.arq[id]=getJSON('data/uf/'+id+'.json').catch(()=>null); return UF.arq[id]; }
 function carregaMapa(){ if(window.MAPA_BR) return Promise.resolve(); return carregaMapa.p||(carregaMapa.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='mapa-br.js'; s.onload=ok; s.onerror=er; document.head.appendChild(s); })); }
 const fInt=v=>ok(v)?Math.round(v).toLocaleString('pt-BR'):'—';
@@ -1405,7 +1413,7 @@ async function vMapa(){
   app.innerHTML=(premio?filtrosHTML():'')+`<section class="abertura"><h1>O Brasil, estado por estado</h1>
      <div class="mp-modos"><div class="seg" role="group" aria-label="O que o mapa mostra">${modos.map(([k,t])=>`<button type="button" data-ufmodo="${k}" aria-pressed="${UF.modo===k}">${esc(t)}</button>`).join('')}</div></div></section>
    <div class="mp-grade" style="margin-top:22px">
-     <section class="mp-palco" id="mp-palco"><canvas id="mp-cv" aria-label="Mapa do Brasil em 3D. Os mesmos números estão na tabela ao lado."></canvas><div class="mp-svg" id="mp-svg" hidden></div><div id="mp-labs"></div><div class="mp-leg" id="mp-leg"></div><div class="mp-tip" id="mp-tip" hidden></div><div class="mp-falta" id="mp-falta" hidden><div><b>Falta o dado de prêmio por estado</b>A base da SUSEP está fora do ar. Nenhum número aqui até ela voltar.</div></div><div class="mp-dica">arraste para girar · clique num estado</div></section>
+     <section class="mp-palco" id="mp-palco"><canvas id="mp-cv" aria-label="Mapa do Brasil em 3D. Os mesmos números estão na tabela ao lado."></canvas><div class="mp-svg" id="mp-svg" hidden></div><svg class="mp-fios" id="mp-fios" aria-hidden="true"></svg><div id="mp-labs"></div><div class="mp-leg" id="mp-leg"></div><div class="mp-tip" id="mp-tip" hidden></div><div class="mp-falta" id="mp-falta" hidden><div><b>Falta o dado de prêmio por estado</b>A base da SUSEP está fora do ar. Nenhum número aqui até ela voltar.</div></div><div class="mp-dica">arraste para girar · clique num estado</div></section>
      <section class="painel mp-lado"><div class="painel-b" id="mp-lado" style="padding-top:18px"></div></section>
    </div>`;
   mpPinta(); mpInicia();
@@ -1505,14 +1513,16 @@ async function mpInicia(){
     const mesh=new T.Mesh(geo,[topo,lado]); mesh.castShadow=mesh.receiveShadow=true; mesh.userData.u=u; scene.add(mesh); alvos.push(mesh);
     const linhas=new T.Group(); aneis.forEach(a=>linhas.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(a.map(p=>new T.Vector3(px(p[0]),0,pz(p[1])))),new T.LineBasicMaterial({color:0xDDF3F8,transparent:true,opacity:.55})))); scene.add(linhas);
     const c=aneis.map(mpCentro).sort((a,b)=>b.area-a.area)[0];
-    const lab=document.createElement('div'); lab.className='mp-lab'; labs.append(lab);
-    estados.set(u,{mesh,topo,lado,linhas,lab,x:px(c.x),z:pz(c.y),area:c.area,h:calmo?1:.05,alvo:1,sobe:0}); }
+    const lab=document.createElement('div'); lab.className='mp-lab'+(MP_FORA[u]?' fora':''); labs.append(lab);
+    const onde=MP_FORA[u]||MP_DESLOCA[u]||[px(c.x),pz(c.y)];
+    estados.set(u,{mesh,topo,lado,linhas,lab,x:onde[0],z:onde[1],cx:px(c.x),cz:pz(c.y),area:c.area,h:calmo?1:.05,alvo:1,sobe:0}); }
   const M=MP={renderer,scene,cam,estados,sujo:true,az:0,azAlvo:0,el:.8,elAlvo:.8,dist:100,quieto:0,hover:null};
   const v=new T.Vector3(), centro=new T.Vector3(0,0,1);
   const poe=(d,az,el)=>{ cam.position.set(centro.x+d*Math.sin(az)*Math.cos(el),d*Math.sin(el),centro.z+d*Math.cos(az)*Math.cos(el)); cam.lookAt(centro); cam.updateMatrixWorld(); };
   const mede=()=>{ const w=palco.clientWidth, h=palco.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
     let lo=20, hi=500; for(let i=0;i<24;i++){ const d=(lo+hi)/2; poe(d,0,.8); let cabe=true;
-      for(const x of [-W/2/E,W/2/E]) for(const z of [-H/2/E,H/2/E]){ v.set(x*.96,2,z*.96).project(cam); if(Math.abs(v.x)>.95||v.y>.86||v.y<-.9) cabe=false; } if(cabe) hi=d; else lo=d; }
+      for(const x of [-W/2/E,W/2/E]) for(const z of [-H/2/E,H/2/E]){ v.set(x*.96,2,z*.96).project(cam); if(Math.abs(v.x)>.95||v.y>.86||v.y<-.9) cabe=false; }
+      for(const q of Object.values(MP_FORA)){ v.set(q[0]+3.5,2,q[1]).project(cam); if(v.x>.98) cabe=false; } if(cabe) hi=d; else lo=d; }
     M.dist=hi; M.sujo=true; };
   // arrasto, mouse em cima e clique
   const raio=new T.Raycaster(), ptr=new T.Vector2(); let baixo=null, andou=0;
@@ -1542,11 +1552,13 @@ async function mpInicia(){
     for(const s of estados.values()){ s.mesh.scale.y=s.h; s.mesh.position.y=s.sobe; s.linhas.position.y=s.h+s.sobe+.03; }
     poe(M.dist,M.az,M.el); renderer.render(scene,cam);
     // rótulos: os maiores valores primeiro; o que ficaria em cima de outro some
-    const w=palco.clientWidth, hh=palco.clientHeight, postos=[];
-    const fila=[...estados.entries()].sort((a,b)=>{ const x=UF.est.get(a[0]), y=UF.est.get(b[0]); return (b[0]===UF.sel)-(a[0]===UF.sel)||(y.v||0)-(x.v||0)||b[1].area-a[1].area; });
+    const w=palco.clientWidth, hh=palco.clientHeight, postos=[]; let fios='';
+    const fila=[...estados.entries()].sort((a,b)=>{ const x=UF.est.get(a[0]), y=UF.est.get(b[0]); return (!!MP_FORA[b[0]])-(!!MP_FORA[a[0]])||(b[0]===UF.sel)-(a[0]===UF.sel)||(y.v||0)-(x.v||0)||b[1].area-a[1].area; });
     for(const [u,s] of fila){ v.set(s.x,s.h+s.sobe+.2,s.z).project(cam); const x=(v.x+1)/2*w, y=(1-v.y)/2*hh, lw=s.lab.offsetWidth||24, lh=s.lab.offsetHeight||24;
       const cx={l:x-lw/2,r:x+lw/2,t:y-lh/2,b:y+lh/2}, bate=postos.some(p=>cx.l<p.r&&cx.r>p.l&&cx.t<p.b&&cx.b>p.t);
-      s.lab.style.visibility=bate?'hidden':'visible'; if(!bate) postos.push(cx); s.lab.style.transform=`translate(${cx.l}px,${cx.t}px)`; } };
+      s.lab.style.visibility=bate?'hidden':'visible'; if(!bate) postos.push(cx); s.lab.style.transform=`translate(${cx.l}px,${cx.t}px)`;
+      if(MP_FORA[u]){ v.set(s.cx,s.h+s.sobe+.05,s.cz).project(cam); fios+=`<circle cx="${((v.x+1)/2*w).toFixed(1)}" cy="${((1-v.y)/2*hh).toFixed(1)}" r="2"/><line x1="${((v.x+1)/2*w).toFixed(1)}" y1="${((1-v.y)/2*hh).toFixed(1)}" x2="${(cx.l-3).toFixed(1)}" y2="${y.toFixed(1)}"/>`; } }
+    const sf=$('#mp-fios'); if(sf) sf.innerHTML=fios; };
   M.raf=requestAnimationFrame(quadro);
 }
 // leva alturas, cores e rótulos do modo atual para o 3D
