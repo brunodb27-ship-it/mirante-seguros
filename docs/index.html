@@ -413,6 +413,8 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .uf-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .uf-tit h3{margin:0;font:600 17px var(--f-disp)}
 .uf-rolo{max-height:560px;overflow:auto}
+.mp-frase{margin:0 0 10px;font-size:14.5px;line-height:1.45}
+@media (max-width:600px){.uf-rolo .uf-opc{display:none}.uf-rolo th,.uf-rolo td{padding-left:3px;padding-right:3px;font-size:13px;white-space:normal}.uf-rolo th{letter-spacing:0;font-size:10.5px;text-transform:none}}
 .mp-lado table th,.mp-lado table td{padding-left:5px;padding-right:5px}
 .mp-lado td.nome{max-width:140px}
 .mp-lado th{white-space:normal;vertical-align:bottom}
@@ -1379,6 +1381,7 @@ async function icInicia(lista,f){
 const UF={modo:null,sel:null,arq:{},dados:null};
 let MP=null;
 const MP_PREMIO=['premio','foco','cres'];
+const MP_EM={AC:'No',AP:'No',AM:'No',BA:'Na',CE:'No',DF:'No',ES:'No',MA:'No',PA:'No',PB:'Na',PR:'No',PI:'No',RJ:'No',RN:'No',RS:'No'};
 // estados pequenos demais para o rótulo: [x, z] no mapa, para onde ele vai (um fio liga ao estado)
 const MP_FORA={RN:[34,-18.6],PB:[34,-14.6],PE:[34,-10.6],AL:[34,-6.6],SE:[34,-2.6],ES:[28,6.6]};
 const MP_DESLOCA={GO:[5,0],DF:[12,-.6]};
@@ -1410,11 +1413,11 @@ async function vMapa(){
   if(!UF.modo) UF.modo=arqs.length||!cor?'premio':'corr';
   if(UF.modo==='foco'&&ST.foco==null) UF.modo='premio';
   const premio=MP_PREMIO.includes(UF.modo);
-  const modos=[...(cor?[['corr','Corretores'],...(pop?[['hab','Habitantes por corretor']]:[])]:[]),['premio','Prêmio'],...(ST.foco!=null&&arqs.length?[['foco','Participação: '+curtoNome(focoNome)]]:[]),...(arqs.length?[['cres','Crescimento']]:[])];
+  const modos=[...(cor?[['corr','Corretores'],...(pop?[['hab','Pessoas por corretor']]:[])]:[]),['premio','Prêmio'],...(ST.foco!=null&&arqs.length?[['foco','Participação: '+curtoNome(focoNome)]]:[]),...(arqs.length?[['cres','Crescimento']]:[])];
   app.innerHTML=(premio?filtrosHTML():'')+`<section class="abertura"><h1>O Brasil, estado por estado</h1>
      <div class="mp-modos"><div class="seg" role="group" aria-label="O que o mapa mostra">${modos.map(([k,t])=>`<button type="button" data-ufmodo="${k}" aria-pressed="${UF.modo===k}">${esc(t)}</button>`).join('')}</div></div></section>
    <div class="mp-grade" style="margin-top:22px">
-     <section class="mp-palco" id="mp-palco"><canvas id="mp-cv" aria-label="Mapa do Brasil em 3D. Os mesmos números estão na tabela ao lado."></canvas><div class="mp-svg" id="mp-svg" hidden></div><svg class="mp-fios" id="mp-fios" aria-hidden="true"></svg><div id="mp-labs"></div><div class="mp-leg" id="mp-leg"></div><div class="mp-tip" id="mp-tip" hidden></div><div class="mp-falta" id="mp-falta" hidden><div><b>Falta o dado de prêmio por estado</b>A base da SUSEP está fora do ar. Nenhum número aqui até ela voltar.</div></div><div class="mp-dica">arraste para girar · clique num estado</div></section>
+     <section class="mp-palco" id="mp-palco"><canvas id="mp-cv" aria-label="Mapa do Brasil em 3D. Os mesmos números estão na tabela ao lado."></canvas><div class="mp-svg" id="mp-svg" hidden></div><svg class="mp-fios" id="mp-fios" aria-hidden="true"></svg><div id="mp-labs"></div><div class="mp-leg" id="mp-leg"></div><div class="mp-tip" id="mp-tip" hidden></div><div class="mp-falta" id="mp-falta" hidden><div><b>Falta o dado de prêmio por estado</b>Este número ainda não está disponível. Ele entra depois de conferido na base da SUSEP.</div></div><div class="mp-dica">arraste para girar · clique num estado</div></section>
      <section class="painel mp-lado"><div class="painel-b" id="mp-lado" style="padding-top:18px"></div></section>
    </div>`;
   mpPinta(); mpInicia();
@@ -1459,19 +1462,21 @@ function mpPinta(){
   UF.est=new Map(est.map(e=>[e.u,e]));
   const sel=UF.sel&&UF.est.get(UF.sel), ord=est.slice().sort((a,b)=>(ok(b.v)?b.v:-Infinity)-(ok(a.v)?a.v:-Infinity));
   $('#mp-leg').textContent=premio?(arqs.length?`Prêmio direto · ${P.rot}. ${m==='premio'?'Quanto mais alto, mais prêmio.':m==='foco'?'Quanto mais alto, maior a participação.':'Verde cresceu, vermelho caiu; a altura é o tamanho da variação.'}`:''):
-    m==='corr'?`Registros de corretores na SUSEP em ${dataBR(cor.atualizado)}. Quanto mais alto, mais registros.`:'Habitantes por registro de corretor. Quanto mais alto, mais gente para cada um.';
+    m==='corr'?`Corretores registrados na SUSEP em ${dataBR(cor.atualizado)}. Quanto mais alto, mais corretores.`:'Quantas pessoas há para cada corretor. Quanto mais alto, menos corretores para a população.';
   $('#mp-falta').hidden=!(premio&&!arqs.length);
   let h;
-  if(premio&&!arqs.length) h=`<div class="uf-tit"><h3>Prêmio por estado</h3></div><p class="nota">Falta o dado: a base completa da SUSEP, de onde sai o prêmio por estado, está fora do ar. A tabela entra quando ela voltar.</p>`;
+  if(premio&&!arqs.length) h=`<div class="uf-tit"><h3>Prêmio por estado</h3></div><p class="nota">Falta o dado: a tabela entra depois que o prêmio por estado for conferido na base completa da SUSEP.</p>`;
   else if(!premio){
     const rank=(k,dir)=>est.slice().sort((a,b)=>dir*(b[k]-a[k])).findIndex(e=>e===sel)+1;
     h=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
-      <table><tbody><tr style="cursor:default"><td class="l">Registros de corretores</td><td><b>${fInt(sel.reg)}</b></td><td class="nota">${rank('reg',1)}º de 27</td></tr>
+      ${sel.hab?`<p class="mp-frase">${MP_EM[sel.u]||'Em'} ${esc(sel.nome)} há <b>1 corretor para cada ${fInt(sel.hab)} pessoas</b>. ${rank('hab',-1)===1?'É o estado':`É o ${rank('hab',-1)}º estado`} com mais corretores por morador.</p>`:''}
+      <table><tbody><tr style="cursor:default"><td class="l">Corretores</td><td><b>${fInt(sel.reg)}</b></td><td class="nota">${rank('reg',1)}º de 27</td></tr>
       <tr style="cursor:default"><td class="l">Parte do Brasil</td><td><b>${fP(sel.parte,sel.parte<.01?2:1)}</b></td><td></td></tr>
-      ${sel.pop?`<tr style="cursor:default"><td class="l">População (IBGE)</td><td><b>${fInt(sel.pop)}</b></td><td></td></tr><tr style="cursor:default"><td class="l">Habitantes por registro</td><td><b>${fInt(sel.hab)}</b></td><td class="nota">${rank('hab',1)}º de 27</td></tr>`:''}</tbody></table>`
-    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">Brasil: ${fInt(cor.total)} registros</span></div>
-      <div class="uf-rolo"><table><thead><tr><th class="l">Estado</th><th>Registros</th><th>Parte do Brasil</th>${pop?'<th>Habitantes por registro</th>':''}</tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${esc(e.nome)}</td><td>${fInt(e.reg)}</td><td>${fP(e.parte,e.parte<.01?2:1)}</td>${pop?`<td>${fInt(e.hab)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
-    h+=`<p class="nota" style="margin:12px 0 0">Fontes: <a href="https://www2.susep.gov.br/safe/Corretores/estatisticas" target="_blank" rel="noopener">SUSEP, estatísticas de corretores</a> (${fInt(cor.pf)} pessoas físicas e ${fInt(cor.pj)} corretoras)${pop?`; IBGE, estimativa da população em ${dataBR(pop.ref)}`:''}.</p>`;
+      ${sel.pop?`<tr style="cursor:default"><td class="l">População (IBGE)</td><td><b>${fInt(sel.pop)}</b></td><td></td></tr><tr style="cursor:default"><td class="l">Pessoas por corretor</td><td><b>${fInt(sel.hab)}</b></td><td></td></tr>`:''}</tbody></table>`
+    :`<div class="uf-tit"><h3>Estados</h3><span class="nota">Brasil: ${fInt(cor.total)} corretores</span></div>
+      ${pop?`<p class="mp-frase">No Brasil há <b>1 corretor para cada ${fInt(Object.values(pop.uf).reduce((a,v)=>a+v,0)/cor.total)} pessoas</b>. Quanto menor o número do estado, mais corretores há para quem mora lá.</p>`:''}
+      <div class="uf-rolo"><table><thead><tr><th class="l">Estado</th><th>Corretores</th>${m==='corr'?'<th>Parte do Brasil</th>':''}${pop?`<th class="${m==='corr'?'uf-opc':''}">Pessoas por corretor</th>`:''}</tr></thead><tbody>${ord.map(e=>`<tr data-uf="${e.u}"><td class="l">${esc(e.nome)}</td><td>${fInt(e.reg)}</td>${m==='corr'?`<td>${fP(e.parte,e.parte<.01?2:1)}</td>`:''}${pop?`<td class="${m==='corr'?'uf-opc':''}">${fInt(e.hab)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+    h+=`<p class="nota" style="margin:12px 0 0">Fontes: <a href="https://www2.susep.gov.br/safe/Corretores/estatisticas" target="_blank" rel="noopener">SUSEP, estatísticas de corretores</a> (${fInt(cor.pf)} pessoas físicas e ${fInt(cor.pj)} corretoras)${pop?`; IBGE, estimativa da população em ${dataBR(pop.ref)}`:''}. Corretor, aqui, é cada registro na SUSEP: pessoa física ou empresa corretora.</p>`;
   } else {
     const brasil=est.reduce((s,e)=>s+(e.tot||0),0), focoNome=ST.foco!=null?D.meta.grupos[ST.foco][1]:'', temFoco=est.some(e=>ok(e.foco));
     h=sel?`<div class="uf-tit"><h3>${esc(sel.nome)}</h3><button type="button" class="lnk" data-uf="">Ver o Brasil</button></div>
@@ -1530,7 +1535,7 @@ async function mpInicia(){
   const acha=ev=>{ const r=cv.getBoundingClientRect(); ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1); raio.setFromCamera(ptr,cam); const h=raio.intersectObjects(alvos,false)[0]; return h?h.object.userData.u:null; };
   const dica=(u,ev)=>{ const t=$('#mp-tip'); if(!t) return; const e=u&&UF.est.get(u); if(!e){ t.hidden=true; return; }
     const premio=MP_PREMIO.includes(UF.modo);
-    t.innerHTML=`<b>${esc(e.nome)}</b>`+(premio?(ok(e.v)?`${fV(e.tot)} em prêmios<br>crescimento ${fP(e.cres,1,true)}${ok(e.foco)?`<br>destaque: ${fP(e.foco)}`:''}`:'sem dado de prêmio'):`${fInt(e.reg)} registros (${fP(e.parte,e.parte<.01?2:1)})${e.hab?`<br>${fInt(e.hab)} habitantes por registro`:''}`);
+    t.innerHTML=`<b>${esc(e.nome)}</b>`+(premio?(ok(e.v)?`${fV(e.tot)} em prêmios<br>crescimento ${fP(e.cres,1,true)}${ok(e.foco)?`<br>destaque: ${fP(e.foco)}`:''}`:'sem dado de prêmio'):`${fInt(e.reg)} corretores (${fP(e.parte,e.parte<.01?2:1)} do Brasil)${e.hab?`<br>1 para cada ${fInt(e.hab)} pessoas`:''}`);
     t.hidden=false; const r=palco.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
     t.style.left=Math.max(6,Math.min(r.width-t.offsetWidth-6,x+14))+'px'; t.style.top=Math.max(6,Math.min(r.height-t.offsetHeight-6,y+14))+'px'; };
   cv.addEventListener('pointerdown',ev=>{ baixo={x:ev.clientX,y:ev.clientY}; andou=0; try{ cv.setPointerCapture(ev.pointerId); }catch{} });
@@ -1779,7 +1784,7 @@ function vComo(){
     <li><b>Lucro ou prejuízo estimado:</b> prêmio ganho − sinistros − comissões − despesa administrativa. É uma aproximação do resultado operacional: não inclui resultado financeiro, resseguro, tributos nem outras despesas.</li>
     <li><b>Índice combinado:</b> sinistros, comissões, despesas administrativas, tributos, resseguro e outras despesas operacionais ÷ prêmio ganho, pelo balanço. Abaixo de 100%, a operação de seguros dá lucro antes do resultado financeiro.</li>
     <li><b>Lucro, patrimônio e ROE:</b> do balanço que a seguradora entrega à SUSEP. Lucro de 12 meses ÷ patrimônio líquido.</li></ul>
-   <h3>Mapa</h3><p><b>Corretores:</b> registros ativos na SUSEP por estado, somando pessoas físicas e corretoras. <b>Habitantes por registro:</b> população estimada pelo IBGE ÷ registros; quanto maior, menos corretor para cada morador. <b>Prêmio por estado:</b> prêmio direto da base da SUSEP, quando ela está disponível.</p>
+   <h3>Mapa</h3><p><b>Corretores:</b> registros ativos na SUSEP por estado, somando pessoas físicas e empresas corretoras. <b>Pessoas por corretor:</b> quantos moradores existem para cada corretor do estado (população do IBGE dividida pelo número de corretores). Por exemplo, 500 quer dizer 1 corretor para cada 500 pessoas; quanto menor o número, mais corretores disponíveis. <b>Prêmio por estado:</b> prêmio direto da base da SUSEP, quando ela está disponível.</p>
    <h3>Grupos e empresas</h3><p>"Grupos" soma todas as empresas de um mesmo grupo econômico, como a SUSEP classifica hoje. O histórico também é somado com a composição atual, para comparar o mesmo conjunto de empresas ao longo do tempo. "Empresas" mostra cada seguradora separada.</p>
    <h3>Linhas de negócio</h3><p>Cada ramo da SUSEP entra em uma linha. Vida reúne vida em grupo, vida individual e os ramos de vida em extinção. Prestamista e acidentes pessoais ficam separados. Previdência (VGBL e PGBL) e DPVAT não entram. Dentro de cada linha você pode marcar e desmarcar os ramos.</p>
    <h3>Notícias</h3><p>Buscadas todo dia no Google Notícias pelo nome de cada grupo grande. O tema (produto, marketing, resultado…) é identificado pelas palavras do título.</p>
