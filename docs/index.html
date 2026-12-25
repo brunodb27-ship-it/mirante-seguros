@@ -1382,7 +1382,8 @@ const MP_PREMIO=['premio','foco','cres'];
 // estados pequenos demais para o rótulo: [x, z] no mapa, para onde ele vai (um fio liga ao estado)
 const MP_FORA={RN:[34,-18.6],PB:[34,-14.6],PE:[34,-10.6],AL:[34,-6.6],SE:[34,-2.6],ES:[28,6.6]};
 const MP_DESLOCA={GO:[5,0],DF:[12,-.6]};
-function ufArq(id){ if(!UF.arq[id]) UF.arq[id]=getJSON('data/uf/'+id+'.json').catch(()=>null); return UF.arq[id]; }
+const UF_PREMIO_LIBERADO=false; // ligar só depois da prévia com dado real e do sim do Bruno
+function ufArq(id){ if(!UF.arq[id]) UF.arq[id]=UF_PREMIO_LIBERADO?getJSON('data/uf/'+id+'.json').catch(()=>null):Promise.resolve(null); return UF.arq[id]; }
 function carregaMapa(){ if(window.MAPA_BR) return Promise.resolve(); return carregaMapa.p||(carregaMapa.p=new Promise((ok,er)=>{ const s=document.createElement('script'); s.src='mapa-br.js'; s.onload=ok; s.onerror=er; document.head.appendChild(s); })); }
 const fInt=v=>ok(v)?Math.round(v).toLocaleString('pt-BR'):'—';
 const dataBR=d=>d.split('-').reverse().join('/');
