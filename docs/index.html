@@ -588,6 +588,53 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
 .filtros-base .fb-rot{color:var(--muted)}
 .filtros-base label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .filtros-base input{accent-color:var(--focus);width:15px;height:15px;margin:0}
+
+/* ---------- página de 1 minuto (tela e PDF): sempre clara, como uma folha */
+.um-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px auto 12px;max-width:820px}
+.um-barra .seg,.sq .painel-h .seg{flex-wrap:wrap;border-radius:20px;max-width:100%} .um-barra .seg button,.sq .painel-h .seg button{white-space:nowrap}
+.um-barra .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.um-pdf{border:0;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;padding:8px 18px;cursor:pointer}
+.um-folha{--ink:#102A43;--ink2:#334E68;--muted:#627D98;--line:#D9E2EC;--up:#0E7C55;--down:#C23B32;
+  max-width:820px;margin:0 auto 26px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:28px 32px;box-shadow:0 8px 24px -12px rgba(16,42,67,.18);font-size:13.5px;line-height:1.45}
+.um-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.um-top b{font:700 15px/1.2 var(--f-disp)} .um-top span{color:var(--muted);font-size:12px;text-align:right}
+.um-marca{display:flex;align-items:center;gap:10px} .um-marca img{height:40px;width:40px;display:block}
+.um-folha h2{font:700 25px/1.2 var(--f-disp);letter-spacing:-.02em;margin:16px 0 4px;text-wrap:balance}
+.um-sub{margin:0;color:var(--ink2);font-size:14.5px}
+.um-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.um-num div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.um-num small{display:block;color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.um-num b{display:block;font:700 23px/1.2 var(--f-body);letter-spacing:-.02em;margin:3px 0 2px}
+.um-num span{display:block;font-size:12px;color:var(--ink2)}
+.um-folha h3{font:700 14px/1.2 var(--f-disp);margin:18px 0 0;display:flex;align-items:center;gap:8px}
+.um-folha h3 i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.um-folha h3 i.g{background:var(--up)} .um-folha h3 i.p{background:var(--down)}
+.um-folha table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:4px}
+.um-folha th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);white-space:normal;cursor:default}
+.um-folha td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
+.um-folha tbody tr{cursor:default} .um-folha tbody tr:hover td{background:none}
+.um-folha td span,.um-folha td>b{white-space:nowrap}
+.um-folha td:first-child>b{white-space:normal}
+.um-folha td small{display:block;color:var(--muted);font-size:11px}
+.um-folha .pos{color:var(--up)} .um-folha .neg{color:var(--down)}
+.um-leg{margin:10px 0 0;color:var(--ink2);font-size:12.5px}
+.um-olhar{margin:8px 0 0;padding:0;list-style:none;counter-reset:um;display:grid;gap:7px}
+.um-olhar li{counter-increment:um;position:relative;padding-left:30px}
+.um-olhar li::before{content:counter(um);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px/20px var(--f-body);text-align:center}
+.um-pe{margin:16px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.45}
+@media screen and (max-width:640px){.um-folha{padding:18px 16px}.um-num{grid-template-columns:minmax(0,1fr)}.um-folha h2{font-size:21px}
+  .um-folha table,.um-folha tbody{display:block} .um-folha thead,.um-folha colgroup{display:none}
+  .um-folha tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .um-folha td{border:0;padding:0} .um-folha td:nth-child(2){text-align:right} .um-folha td:nth-child(3),.um-folha td:nth-child(4){grid-column:1/-1}
+  .um-folha td:nth-child(3)::before{content:"Fatia: ";color:var(--muted)} .um-folha td:nth-child(3) small{display:inline;margin-left:6px}
+  .um-folha td:nth-child(4)::before{content:attr(data-r) ": ";color:var(--muted)}}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+  body:has(#um-folha){background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body:has(#um-folha) header.top,body:has(#um-folha) footer,body:has(#um-folha) .um-barra{display:none}
+  body:has(#um-folha) .wrap{max-width:none;padding:0;margin:0}
+  body:has(#um-folha) .um-folha{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;padding:0}
+}
 </style>
 </head>
 <body>
@@ -1877,9 +1924,10 @@ function vSeguros(){
     <div class="kpi"><span class="k">Lucro líquido do mercado ${ytdLabB(D)} ${sqInfo('Soma do lucro líquido acumulado no ano (conta 518 do balanço SES) das empresas que aparecem nesta aba, contra o mesmo período do ano anterior. A linha de baixo compara os últimos 12 meses com os 12 anteriores.')}</span><span class="v">${sqRS(lucro)}</span><span class="d ${sqCls(lYtd)}">${fP(lYtd,1,true)} contra ${sqAnoComp(D.balanco_ate)}</span>${sqTendHTML(lYtd,l12)}</div>
     <div class="kpi"><span class="k">Previdência do mercado ${temPrB?'jan–'+sqMes(D.balanco_ate):ytdLab} ${sqInfo('Contribuições de previdência (VGBL, PGBL e planos tradicionais) acumuladas no ano, da conta 7178 do balanço SES. Fica separada dos prêmios porque é acumulação de dinheiro, não risco.')}</span><span class="v">${sqRS(pv[1])}</span><span class="d ${sqCls(sqCresc(pv[1],pv[0]))}">${sqPct(sqCresc(pv[1],pv[0]))} contra ${sqAnoComp(temPrB?D.balanco_ate:D.ses_ate)}</span></div>
   </div>`;
-  const seg=`<div class="seg" role="group" aria-label="Visão">${[['resumo','Resumo'],['part','Participação'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Visão">${[['um','1 minuto'],['resumo','Resumo'],['part','Participação'],['lucro','Lucro'],['cresc','Crescimento'],['proj','Projeções']].map(([k,l])=>`<button data-sqvis="${k}" aria-pressed="${q.vis===k}">${l}</button>`).join('')}</div>`;
   const head=`<section class="painel"><div class="painel-h"><h2>Mercado inteiro: lucro, crescimento e projeções</h2>${seg}</div><div class="painel-b"><p class="rx-merc">Os números deste bloco somam <b>todas as seguradoras</b>. Eles não mudam com a seguradora selecionada.</p>${kpis}
     <p class="nota" style="margin:10px 0 0">Fonte: SUSEP, Sistema de Estatísticas (SES). Prêmios até ${sqMes(D.ses_ate)}, balanços até ${sqMes(D.balanco_ate)}. Valores em R$ mil. Atualizado em ${esc(new Date(D.atualizado).toLocaleDateString('pt-BR'))}.</p></div></section>`;
+  if(q.vis==='um') return `<div class="um-barra">${seg}<button type="button" class="um-pdf" data-sqpdf="1">Baixar PDF</button></div>`+sqVUm();
   return head+(q.vis==='resumo'?sqVResumo():q.vis==='part'?sqVPart():q.vis==='lucro'?sqVLucro():q.vis==='cresc'?sqVCresc():sqVProj());
 }
 function sqIpca12(ym){
@@ -1992,6 +2040,79 @@ function sqVResumo(){
     <p class="nota" style="margin:12px 0 0">Como comparamos: o número principal é sempre o acumulado do ano contra o mesmo período do ano anterior (jan–${sqMes(D.ses_ate)} contra ${comp}). A tendência compara os últimos 12 meses com os 12 anteriores, sem efeito de sazonalidade. Mês contra mês não entra, porque em seguro oscila muito com sinistros grandes e reservas. Lucro e ROE vêm do balanço até ${sqMes(D.balanco_ate)}; o ROE é anualizado.</p>
    </div></section>`;
 }
+
+// ---------- página de 1 minuto do Grupo HDI (para encaminhar em PDF)
+function sqRamosEf(l,gk){
+  if(!sqRR[l]){ sqRR[l]={}; linhaRows(l).then(rows=>{ sqRR[l].rows=rows; if(ST.aba==='resultados') render(); }); }
+  if(!sqRR[l].rows) return null;
+  const Md=D.meta, ms=Md.meses, ult=ms[ms.length-1];
+  const k=ms.map(x=>x.slice(0,4)===ult.slice(0,4)?1:(+x.slice(0,4)===+ult.slice(0,4)-1&&x.slice(4)<=ult.slice(4))?0:null);
+  const R=new Map();
+  for(const r of sqRR[l].rows){ const j=k[r[0]]; if(j===null) continue;
+    let x=R.get(r[2]); if(!x){ x={T:[0,0],g:new Map()}; R.set(r[2],x); }
+    x.T[j]+=r[3]; const g=Md.grupos[Md.cias[r[1]][2]][0]; let v=x.g.get(g); if(!v){ v=[0,0]; x.g.set(g,v); } v[j]+=r[3]; }
+  return [...R].map(([ri,x])=>{ const eu=x.g.get(gk)||[0,0], sh=(v,j)=>x.T[j]>0?v[j]/x.T[j]:0, d=sh(eu,1)-sh(eu,0);
+    const outros=[...x.g].filter(([g])=>g!==gk).map(([g,v])=>({n:S.seg.gnome[g]||g,d:sh(v,1)-sh(v,0)})).sort((i,j)=>j.d-i.d);
+    return {n:Md.ramos[ri][1],p:eu[1],p0:eu[0],cr:sqCresc(eu[1],eu[0]),mcr:sqCresc(x.T[1],x.T[0]),d,ef:d*x.T[1],sobe:outros[0]}; });
+}
+const sqNomeRamo=n=>/RCFV/.test(n)?'RCF auto (danos a terceiros)':n;
+// grupos cujo balanço mostra bem mais prêmio que a soma por ramo (provável capitalização, ainda fora da conta)
+function sqFaltaPremio(){
+  const B=D.bal; if(!B||!B.grupos||B.ate!==S.seg.ses_ate) return [];
+  const soma=new Map(sqUnidades('grupo','').map(u=>[u.k,u.v[1]]));
+  return Object.entries(B.grupos).map(([i,b])=>{ const g=D.meta.grupos[i]; if(!g||!soma.has(g[0])||!b.ytd) return null; return {n:S.seg.gnome[g[0]]||g[1],f:b.ytd.premio_emitido-soma.get(g[0])}; })
+    .filter(x=>x&&x.f>=5e5).sort((a,b)=>b.f-a.f);
+}
+function sqVUm(){
+  const Ds=S.seg, per=`jan–${sqMes(Ds.ses_ate)}`, comp=sqAnoComp(Ds.ses_ate);
+  const U=sqUnidades('grupo',''), T=U.reduce((s,u)=>sqAdd(s,u.v),sqZ());
+  const a=U.find(u=>u.k.startsWith('g:')&&/HDI/i.test(u.n));
+  if(!a) return '<div class="um-folha">O Grupo HDI não aparece nos dados carregados.</div>';
+  const cr=sqCresc(a.v[1],a.v[0]), mcr=sqCresc(T[1],T[0]), c12=sqCresc(a.v[2],a.v[3]);
+  const sh=a.v[1]/T[1], sh0=a.v[0]/T[0], d=sh-sh0, d12=a.v[2]/T[2]-a.v[3]/T[3];
+  const comB=U.filter(u=>u.temB), Lm=comB.reduce((s,u)=>s+u.l,0), Lm0=comB.reduce((s,u)=>s+u.l0,0);
+  const vl=a.temB&&a.l0?(a.l-a.l0)/Math.abs(a.l0):null, vlm=Lm0?(Lm-Lm0)/Math.abs(Lm0):null;
+  const v12=a.temB&&a.tem12&&a.l120?(a.l12-a.l120)/Math.abs(a.l120):null;
+  // linhas: fatia do grupo agora e antes, e quem mais avançou ou recuou
+  const L=Ds.linhas.map(x=>x[0]).filter(l=>l!=='prev').map(l=>{
+    const Ul=sqUnidades('grupo',l), Tl=Ul.reduce((s,u)=>sqAdd(s,u.v),sqZ()), eu=Ul.find(u=>u.k===a.k)||{v:sqZ()};
+    const f=(u,i)=>Tl[i]>0?u.v[i]/Tl[i]:0;
+    const outros=Ul.filter(u=>u.k!==a.k).map(u=>({n:u.n,d:f(u,1)-f(u,0)})).sort((i,j)=>j.d-i.d);
+    return {l,n:Ds.lnome[l],m:Tl[1],s:f(eu,1),s0:f(eu,0),d:f(eu,1)-f(eu,0),d12:f(eu,2)-f(eu,3),ef:(f(eu,1)-f(eu,0))*Tl[1],sobe:outros[0],desce:outros[outros.length-1]};
+  }).filter(x=>x.m>=1e5);
+  const ganha=L.filter(x=>x.ef>=5000).sort((i,j)=>j.ef-i.ef).slice(0,3), perde=L.filter(x=>x.ef<=-5000).sort((i,j)=>i.ef-j.ef).slice(0,3);
+  const tab=(xs,quem,lado)=>`<table><colgroup><col style="width:27%"><col style="width:17%"><col style="width:26%"><col style="width:30%"></colgroup><thead><tr><th>Linha</th><th>Em reais</th><th>Fatia antes → agora</th><th>${quem}</th></tr></thead><tbody>${xs.map(x=>{ const o=x[lado];
+    return `<tr><td><b>${esc(x.n)}</b></td><td><b class="${sqCls(x.ef)}">${x.ef<0?'−':'+'}${sqRS(Math.abs(x.ef))}</b></td><td>${fP(x.s0,2)} → <b>${fP(x.s,2)}</b><small>em 12 meses: ${sqPP(x.d12)}</small></td><td data-r="${quem}">${o?`${esc(o.n)} <span class="${sqCls(o.d)}">${sqPP(o.d)}</span>`:'—'}</td></tr>`; }).join('')||'<tr><td colspan="4">Nenhuma linha.</td></tr>'}</tbody></table>`;
+  // o que olhar primeiro: só fatos tirados dos números
+  const olhar=[];
+  if(perde[0]){ const R=sqRamosEf(perde[0].l,a.k);
+    if(!R) olhar.push('Carregando os ramos…');
+    else { const r=[...R].sort((i,j)=>i.ef-j.ef)[0];
+      if(r&&r.ef<0) olhar.push(`<b>${esc(sqNomeRamo(r.n))}.</b> O prêmio do grupo ${ok(r.cr)?(r.cr<0?'caiu '+fP(-r.cr,1):'cresceu '+fP(r.cr,1)):'—'} e o do mercado ${ok(r.mcr)?(r.mcr<0?'caiu '+fP(-r.mcr,1):'cresceu '+fP(r.mcr,1)):'—'}. Quem mais avançou: ${r.sobe?`${esc(r.sobe.n)} (${sqPP(r.sobe.d)})`:'—'}. É a maior perda dentro de ${esc(perde[0].n)}.`); } }
+  if(ok(vl)) olhar.push(`<b>Lucro.</b> ${vl<0?'Caiu':'Subiu'} ${fP(Math.abs(vl),1)} no ano, enquanto o do mercado ${vlm<0?'caiu':'subiu'} ${fP(Math.abs(vlm),1)}.${ok(v12)?` Em 12 meses, ${sqPct(v12)}.`:''}`);
+  if(ganha[0]){ const R=sqRamosEf(ganha[0].l,a.k);
+    if(R){ const r=[...R].sort((i,j)=>j.ef-i.ef)[0];
+      if(r&&r.ef>=ganha[0].ef*0.6) olhar.push(`<b>O ganho em ${esc(ganha[0].n)} está concentrado.</b> Vem principalmente de ${esc(sqNomeRamo(r.n))}: o prêmio do grupo passou de ${sqRS(r.p0)} para ${sqRS(r.p)}. Vale entender a origem antes de tratar como tendência.`); } }
+  const falta=sqFaltaPremio();
+  const manchete=ganha[0]&&perde[0]?`O Grupo HDI ganha espaço em ${esc(ganha[0].n)} e perde em ${esc(perde[0].n)}`:'O Grupo HDI em '+per;
+  const cresce=ok(cr)&&ok(mcr)?`Os prêmios ${cr>=0?'cresceram':'caíram'} ${fP(Math.abs(cr),1)}, ${Math.abs(cr-mcr)<0.001?'como o mercado':cr>mcr?`acima do mercado (${sqPct(mcr)})`:`abaixo do mercado (${sqPct(mcr)})`}`:'';
+  return `<article class="um-folha" id="um-folha">
+    <div class="um-top"><div class="um-marca"><img src="icone-mirante.png" alt=""><b>Grupo HDI em 1 minuto</b></div><span>${per} contra ${comp}<br>Dados públicos da SUSEP${FILTROS.bancos?'':' · sem seguradoras de bancos'}</span></div>
+    <h2>${manchete}</h2>
+    <p class="um-sub">${cresce}${ok(vl)?`, e o lucro ${vl<0?'caiu':'subiu'} ${fP(Math.abs(vl),1)}`:''}.</p>
+    <div class="um-num">
+      <div><small>Prêmios no ano</small><b>${sqRS(a.v[1])}</b><span class="${sqCls(cr)}">${sqPct(cr)} no ano</span><span>12 meses: ${sqPct(c12)}</span></div>
+      <div><small>Fatia do mercado${falta.length?' *':''}</small><b>${fP(sh,2)}</b><span class="${sqCls(d)}">${sqPP(d)} no ano</span><span>12 meses: ${Math.abs(d12)<0.00005?'estável':sqPP(d12)}</span></div>
+      <div><small>Lucro líquido no ano</small><b>${a.temB?sqRS(a.l):'—'}</b><span class="${sqCls(vl)}">${sqPct(vl)} no ano</span><span>12 meses: ${sqPct(v12)}</span></div>
+    </div>
+    <h3><i class="g"></i>Onde ganha</h3>${tab(ganha,'Quem mais recuou','desce')}
+    <h3><i class="p"></i>Onde perde</h3>${tab(perde,'Quem mais avançou','sobe')}
+    <p class="um-leg"><b>Em reais:</b> quanto o grupo tem a mais, ou a menos, do que teria com a mesma fatia do ano passado.</p>
+    <h3><i></i>O que olhar primeiro</h3><ol class="um-olhar">${olhar.map(t=>`<li>${t}</li>`).join('')}</ol>
+    <p class="um-pe">Prêmio emitido, sem previdência. "Quem avançou" compara fatias de mercado no mesmo período e não mostra para onde cada cliente foi.${falta.length?` * ${falta.map(x=>esc(x.n)).join(', ')}: o balanço mostra mais prêmio do que a conta por ramo (provável capitalização de seguro de vida, ainda não conferida). Com esse prêmio, a fatia total do grupo pode ser menor.`:''} Fonte: SUSEP, Sistema de Estatísticas (SES), até ${sqMes(Ds.ses_ate)}. miranteseg.com.br</p>
+  </article>`;
+}
+function sqBaixaPdf(){ const t=document.title; document.title=`Grupo HDI em 1 minuto - ${sqMes(S.seg.ses_ate).replace('/','-')}`; window.addEventListener('afterprint',()=>{ document.title=t; },{once:true}); window.print(); }
 
 // ---------- participação: onde a seguradora perde e ganha espaço, e quem está do outro lado
 // ---------- placar do mercado: quem ganhou e quem perdeu participação, no total e por ramo
@@ -2253,9 +2374,10 @@ function sqDrawProj(){
 
 document.addEventListener('click',e=>{
   if(ST.aba!=='resultados') return;
-  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj],[data-sqlab],[data-sqpl],[data-sqquem]'); if(!b) return;
+  const b=e.target.closest('[data-sqvis],[data-sqniv],[data-sqcniv],[data-sqrniv],[data-sqesc],[data-sqord],[data-sqcs],[data-sqproj],[data-sqlab],[data-sqpl],[data-sqquem],[data-sqpdf]'); if(!b) return;
   if(e.target.closest('.info')) return;
   const d=b.dataset, q=S.sq;
+  if(d.sqpdf){ sqBaixaPdf(); return; }
   if(d.sqvis) q.vis=d.sqvis;
   else if(d.sqlab) q.lab=q.lab===d.sqlab?'':d.sqlab;
   else if(d.sqpl) q.pl=d.sqpl;
