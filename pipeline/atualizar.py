@@ -501,7 +501,7 @@ TITULO_FORA = (r"vagas (cadastradas|de emprego)|ofertas de emprego|est[aá]gios 
                r"^cota[çc][ãa]o |day trade|^[^:?!]{0,40}\([A-Z]{4}\d{1,2}\)$|"
                r"(se apresentam?|fazem show)\b.*\b(Hall|Teatro)\b")
 SOBRE_SEGURO = (r"segur(o|os|ado|ados|ador|adora|adoras|adores)\b|susep|ap[óo]lice|prestamista|sinistro|resseguro|"
-                r"previd[êe]ncia|capitaliza[çc][ãa]o|\bcvg\b|cnseg|fenaprevi")
+                r"previd[êe]ncia|capitaliza[çc][ãa]o|\bcorretor(es|as)?\b(?! de im[óo]ve)|\bcvg\b|cnseg|fenaprevi")
 
 
 def relevante(it, grupo=None):
