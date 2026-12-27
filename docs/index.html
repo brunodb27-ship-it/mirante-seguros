@@ -468,6 +468,7 @@ tr.sep-est td{padding:14px 8px 6px;border-bottom:1px solid var(--line);font-size
 .rx-list li{position:relative;padding-left:16px;line-height:1.45}
 .rx-list li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--brand)}
 .rx-list.foco li::before{background:var(--focus)}
+.rx-aviso{margin:12px 0 0;padding:9px 12px;border:1px solid #E5B567;background:rgba(229,181,103,.14);border-radius:10px;font-size:13px;line-height:1.45}
 .rx-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .rx-op{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
 .rx-op h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:8px}
@@ -1814,7 +1815,7 @@ function vNoticias(){
    <div class="filtros"><div class="linhas" role="group" aria-label="Tema"><button class="chip" data-ntema="" aria-pressed="${!ST.ntema}">Todos os temas</button>${temas.map(t=>`<button class="chip" data-ntema="${t}" aria-pressed="${ST.ntema===t}">${t}</button>`).join('')}</div>
     <div class="ctrl"><label for="nseg">Seguradora</label><select id="nseg"><option value="">Todas</option><option value="m" ${ST.nseg==='m'?'selected':''}>Mercado em geral</option>${comN.map(i=>`<option value="${i}" ${String(i)===ST.nseg?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('')}</select></div></div>
    <section class="painel" style="margin:12px 0 26px"><div class="painel-b">${lst.length?`<div class="nots">${lst.slice(0,120).map(it=>notHTML(it,it.g>=0?M.grupos[it.g][1]:'Mercado')).join('')}</div>`:'<div class="vazio">Nenhuma notícia com esse filtro. Tente outro tema ou outra seguradora.</div>'}</div></section>
-   <p class="nota">As notícias vêm do Google Notícias, buscadas pelo nome de cada grupo. Os temas são marcados pelas palavras do título e podem errar de vez em quando.</p>`;
+   <p class="nota">As notícias vêm do Google Notícias, buscadas pelo nome de cada grupo; só entra o título que cita a seguradora (ou, no mercado em geral, que fala de seguro). Os temas são marcados pelas palavras do título e podem errar de vez em quando.</p>`;
 }
 
 // ============================ como ler ============================
@@ -1837,7 +1838,7 @@ function vComo(){
    <h3>Mapa</h3><p><b>Corretores:</b> registros ativos na SUSEP por estado, somando pessoas físicas e empresas corretoras. <b>Pessoas por corretor:</b> quantos moradores existem para cada corretor do estado (população do IBGE dividida pelo número de corretores). Por exemplo, 500 quer dizer 1 corretor para cada 500 pessoas; quanto menor o número, mais corretores disponíveis. <b>Prêmio por estado:</b> prêmio direto da base da SUSEP, quando ela está disponível.</p>
    <h3>Grupos e empresas</h3><p>"Grupos" soma todas as empresas de um mesmo grupo econômico, como a SUSEP classifica hoje. O histórico também é somado com a composição atual, para comparar o mesmo conjunto de empresas ao longo do tempo. "Empresas" mostra cada seguradora separada.</p>
    <h3>Linhas de negócio</h3><p>Cada ramo da SUSEP entra em uma linha. Vida reúne vida em grupo, vida individual e os ramos de vida em extinção. Prestamista e acidentes pessoais ficam separados. Previdência (VGBL e PGBL) e DPVAT não entram. Dentro de cada linha você pode marcar e desmarcar os ramos.</p>
-   <h3>Notícias</h3><p>Buscadas todo dia no Google Notícias pelo nome de cada grupo grande. O tema (produto, marketing, resultado…) é identificado pelas palavras do título.</p>
+   <h3>Notícias</h3><p>Buscadas todo dia no Google Notícias pelo nome de cada grupo grande. Só entra o título que cita a seguradora (ou, no mercado em geral, que fala de seguro). O tema (produto, marketing, resultado…) é identificado pelas palavras do título.</p>
    <h3>Aviso</h3><p>Painel independente feito com dados públicos. Não tem vínculo nem validação da SUSEP ou de qualquer seguradora.</p>
   </div></section>`;
 }
@@ -1965,9 +1966,14 @@ function sqVResumo(){
   const roeMed=med(top20.map(u=>sqRoe(u.l,u.pl,m))), mgMed=med(top20.map(u=>u.pgr>0?u.l/u.pgr:null));
   const posL=new Map([...comB].sort((a,b)=>b.l-a.l).map((u,i)=>[u.k,i+1]));
   // números da seguradora
-  const a=alvo, sh=a.v[1]/T[1], sh0=T[0]?a.v[0]/T[0]:null, dpp=ok(sh0)?sh-sh0:null;
+  const a=alvo, falta=sqFaltaPremio(), sh=a.v[1]/T[1], sh0=T[0]?a.v[0]/T[0]:null, dpp=ok(sh0)?sh-sh0:null;
   const pos=porP.indexOf(a)+1, pos0=porP0.indexOf(a)+1;
   const cr=sqCresc(a.v[1],a.v[0]), c12=sqCresc(a.v[2],a.v[3]);
+  // aviso: posição e fatia sem a provável capitalização (mesma regra da página de 1 minuto)
+  const mais=new Map(falta.map(x=>[x.k,x.f])), comCap=u=>u.v[1]+(mais.get(u.k)||0);
+  const posCap=porP.filter(u=>u.k!==a.k&&comCap(u)>comCap(a)).length+1, ast=falta.length?' *':'';
+  const listaE=x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x[x.length-1]:x.join('');
+  const avisoCap=falta.length?`<p class="rx-aviso">* <b>Posição e fatia ainda não conferidas.</b> Em ${listaE(falta.map(x=>esc(x.n)))}, o balanço mostra mais prêmio do que a conta por ramo, usada aqui (provável capitalização de seguro de vida). Com esse prêmio, ${posCap!==pos?`${esc(a.n)} pode ser a ${sqOrd(posCap)} maior, e não a ${sqOrd(pos)}${mais.has(a.k)?'':', com uma fatia menor'}`:`a fatia de ${esc(a.n)} pode ser ${mais.has(a.k)?'maior':'menor'}`}.</p>`:'';
   const vl=a.temB&&a.l0?(a.l-a.l0)/Math.abs(a.l0):null, v12=a.temB&&a.tem12&&a.l120?(a.l12-a.l120)/Math.abs(a.l120):null;
   const roe=a.temB?sqRoe(a.l,a.pl,m):null, mg=a.temB&&a.pgr>0?a.l/a.pgr:null;
   const comp=sqAnoComp(D.ses_ate), compB=sqAnoComp(D.balanco_ate);
@@ -1995,7 +2001,7 @@ function sqVResumo(){
     if(ok(v12)) t+=`. Em 12 meses, ${sqPct(v12)}`+(ok(vl)&&vl<0&&v12<0?', então a queda não é efeito de um mês só':ok(vl)&&vl>0&&v12>0?', então a alta se sustenta':ok(vl)?', então o ano está diferente da tendência':'');
     return t+'.'; })();
   const ds=[
-    `${N} é a <b>${sqOrd(pos)} maior</b> em prêmios no ano${pos0&&pos0!==pos?` (era a ${sqOrd(pos0)} em ${comp})`:''}, com <b>${fP(sh,2)}</b> do mercado.`,
+    `${N} é a <b>${sqOrd(pos)} maior</b> em prêmios no ano${pos0&&pos0!==pos?` (era a ${sqOrd(pos0)} em ${comp})`:''}, com <b>${fP(sh,2)}</b> do mercado.${ast}`,
     ok(cr)?`Os prêmios ${cr>=0?'cresceram':'caíram'} <b class="${sqCls(cr)}">${fP(Math.abs(cr),1)}</b> no ano, ${crTxt}${ok(dpp)?`, e a participação ${dpp>=0.0005?'subiu':dpp<=-0.0005?'caiu':'ficou estável'}${Math.abs(dpp)>=0.0005?' '+sqPP(Math.abs(dpp)).replace('+',''):''}`:''}. Em 12 meses, ${sqPct(c12)}.`:'',
     lucroTxt,
     ok(roe)?`ROE anualizado de <b>${fP(roe,1)}</b>${ok(roeMed)?`, ${roe>=roeMed?'acima':'abaixo'} da mediana dos 20 maiores grupos (${fP(roeMed,1)})`:''}${ok(mg)?`. Margem sobre PG+RGP de ${fP(mg,1)}${ok(mgMed)?` (mediana ${fP(mgMed,1)})`:''}`:''}.`:'',
@@ -2022,10 +2028,11 @@ function sqVResumo(){
   return `<section class="painel"><div class="painel-h"><h2>Resumo para a diretoria · ${esc(a.n)}</h2>${sel}</div><div class="painel-b">
     <div class="kpis">
      ${kp(`Prêmios jan–${sqMes(D.ses_ate)}`,sqRS(a.v[1]),`${sqPct(cr)} contra ${comp} · mercado ${sqPct(mcr)}`,sqTendHTML(cr,c12),sqCls(cr))}
-     ${kp('Participação de mercado',fP(sh,2),`${sqPP(dpp)} contra ${comp}`,`<span class="t">Posição em prêmios: <b>${sqOrd(pos)}</b>${pos0&&pos0!==pos?` (era ${sqOrd(pos0)})`:''}</span>`,sqCls(dpp))}
+     ${kp('Participação de mercado',fP(sh,2),`${sqPP(dpp)} contra ${comp}`,`<span class="t">Posição em prêmios: <b>${sqOrd(pos)}</b>${pos0&&pos0!==pos?` (era ${sqOrd(pos0)})`:''}${ast}</span>`,sqCls(dpp))}
      ${kp(`Lucro líquido jan–${sqMes(D.balanco_ate)}`,a.temB?sqRS(a.l):'—',a.temB?`${sqPct(vl)} contra ${compB}`:'sem balanço',a.temB?sqTendHTML(vl,v12):'',sqCls(vl))}
      ${kp('ROE anualizado',fP(roe,1),ok(roeMed)?`mediana dos 20 maiores: ${fP(roeMed,1)}`:'',a.temB&&posL.get(a.k)?`<span class="t">${sqOrdM(posL.get(a.k))} maior lucro do mercado${ok(mg)?` · margem ${fP(mg,1)}`:''}</span>`:'',ok(roe)&&ok(roeMed)?(roe>=roeMed?'pos':'neg'):'')}
     </div>
+    ${avisoCap}
     <div class="rx-cols" style="margin-top:14px">
      <div><div class="rx-h3">Mercado</div><ul class="rx-list">${dm.map(t=>`<li>${t}</li>`).join('')}</ul></div>
      <div><div class="rx-h3">${esc(a.n)}</div><ul class="rx-list foco">${ds.map(t=>`<li>${t}</li>`).join('')}</ul></div>

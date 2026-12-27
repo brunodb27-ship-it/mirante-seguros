@@ -477,6 +477,44 @@ def temas(titulo):
     return [nome for nome, rx in TEMAS if re.search(rx, titulo, re.I)] or ["Geral"]
 
 
+# ---- o que entra: só notícia sobre a seguradora ou sobre seguro
+# como cada grupo aparece num título (quem não está aqui é procurado pelo nome, sem "Seguros"/"Seguradora")
+NOMES_NOTICIA = {
+    "Itaú Seguros": r"Ita[uú] (Seguros|Vida)",
+    "BB Seguros (Brasilseg)": r"BB Segur|Brasilseg|BB Mapfre|Brasilprev|Brasilcap|BBSE3",
+    "Zurich Santander Vida": r"Zurich|Santander.*segur",
+    "Zurich Santander Seguros": r"Zurich|Santander.*segur",
+    "Bradesco Seguros": r"Bradesco (Seguros|Vida|Sa[uú]de|Auto)",
+    "Caixa Seguridade": r"Caixa (Seguridade|Seguradora|Vida)|CXSE3",
+    "Porto": r"Porto Seguro|Porto Vida|PSSA3|\b(da|na) Porto\b(?! Alegre| Velho)|^Porto\b(?! Alegre| Velho)",
+    "Grupo HDI": r"HDI|Yelum|Aliro",
+    "MAG Seguros": r"MAG Seguros|Mongeral",
+    "Sicoob Seguradora": r"Sicoob Segur",
+    "Seguros Unimed": r"Seguros Unimed|Unimed Odonto",
+    "SulAmérica": r"SulAm[eé]rica",
+    "Safra Seguros": r"Safra Seguros",
+    "Too Seguros": r"Too Seguros",
+}
+# fora sempre: rede social, ingresso de show, vaga de emprego, cotação de ação
+FONTE_FORA = r"instagram|facebook|tiktok|ticketmaster"
+TITULO_FORA = (r"vagas (cadastradas|de emprego)|ofertas de emprego|est[aá]gios e trainees|"
+               r"^cota[çc][ãa]o |day trade|^[^:?!]{0,40}\([A-Z]{4}\d{1,2}\)$|"
+               r"(se apresentam?|fazem show)\b.*\b(Hall|Teatro)\b")
+SOBRE_SEGURO = (r"segur(o|os|ado|ados|ador|adora|adoras|adores)\b|susep|ap[óo]lice|prestamista|sinistro|resseguro|"
+                r"previd[êe]ncia|capitaliza[çc][ãa]o|\bcvg\b|cnseg|fenaprevi")
+
+
+def relevante(it, grupo=None):
+    """grupo = nome da seguradora (a notícia tem de citar o nome); None = mercado em geral (tem de falar de seguro)."""
+    t = it["titulo"]
+    if re.search(FONTE_FORA, it.get("fonte", ""), re.I) or re.search(TITULO_FORA, t, re.I):
+        return False
+    if grupo is None:
+        return bool(re.search(SOBRE_SEGURO, t, re.I))
+    rx = NOMES_NOTICIA.get(grupo) or r"\b" + re.escape(re.sub(r"\s+(Seguros|Seguradora)$", "", grupo)) + r"\b"
+    return bool(re.search(rx, t, re.I))
+
+
 def rss(termo, dias=60):
     q = urllib.parse.quote(f"{termo} when:{dias}d")
     url = f"https://news.google.com/rss/search?q={q}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
@@ -527,6 +565,8 @@ def atualizar_noticias(meta):
             its = rss(busca)
             vistos, lst = set(), []
             for it in sorted(its, key=lambda x: x["data"], reverse=True):
+                if not relevante(it, nome):
+                    continue
                 k = re.sub(r"\W+", "", it["titulo"].lower())[:70]
                 if k in vistos:
                     continue
@@ -546,6 +586,8 @@ def atualizar_noticias(meta):
         time.sleep(1.2)
     vistos, merc = set(), []
     for it in sorted(out["mercado"], key=lambda x: x["data"], reverse=True):
+        if not relevante(it):
+            continue
         k = re.sub(r"\W+", "", it["titulo"].lower())[:70]
         if k not in vistos:
             vistos.add(k); merc.append(it)
