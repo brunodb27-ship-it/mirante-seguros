@@ -1971,7 +1971,7 @@ function sqVResumo(){
   const cr=sqCresc(a.v[1],a.v[0]), c12=sqCresc(a.v[2],a.v[3]);
   // aviso: posição e fatia sem a provável capitalização (mesma regra da página de 1 minuto)
   const mais=new Map(falta.map(x=>[x.k,x.f])), comCap=u=>u.v[1]+(mais.get(u.k)||0);
-  const posCap=porP.filter(u=>u.k!==a.k&&comCap(u)>comCap(a)).length+1, ast=falta.length?' *':'';
+  const posCap=porP.filter(u=>u.k!==a.k&&comCap(u)>comCap(a)).length+1, ast=falta.length?'*':'';
   const listaE=x=>x.length>1?x.slice(0,-1).join(', ')+' e '+x[x.length-1]:x.join('');
   const avisoCap=falta.length?`<p class="rx-aviso">* <b>Posição e fatia ainda não conferidas.</b> Em ${listaE(falta.map(x=>esc(x.n)))}, o balanço mostra mais prêmio do que a conta por ramo, usada aqui (provável capitalização de seguro de vida). Com esse prêmio, ${posCap!==pos?`${esc(a.n)} pode ser a ${sqOrd(posCap)} maior, e não a ${sqOrd(pos)}${mais.has(a.k)?'':', com uma fatia menor'}`:`a fatia de ${esc(a.n)} pode ser ${mais.has(a.k)?'maior':'menor'}`}.</p>`:'';
   const vl=a.temB&&a.l0?(a.l-a.l0)/Math.abs(a.l0):null, v12=a.temB&&a.tem12&&a.l120?(a.l12-a.l120)/Math.abs(a.l120):null;
@@ -2001,7 +2001,7 @@ function sqVResumo(){
     if(ok(v12)) t+=`. Em 12 meses, ${sqPct(v12)}`+(ok(vl)&&vl<0&&v12<0?', então a queda não é efeito de um mês só':ok(vl)&&vl>0&&v12>0?', então a alta se sustenta':ok(vl)?', então o ano está diferente da tendência':'');
     return t+'.'; })();
   const ds=[
-    `${N} é a <b>${sqOrd(pos)} maior</b> em prêmios no ano${pos0&&pos0!==pos?` (era a ${sqOrd(pos0)} em ${comp})`:''}, com <b>${fP(sh,2)}</b> do mercado.${ast}`,
+    `${N} é a <b>${sqOrd(pos)} maior</b> em prêmios no ano${pos0&&pos0!==pos?` (era a ${sqOrd(pos0)} em ${comp})`:''}, com <b>${fP(sh,2)}</b> do mercado${ast}.`,
     ok(cr)?`Os prêmios ${cr>=0?'cresceram':'caíram'} <b class="${sqCls(cr)}">${fP(Math.abs(cr),1)}</b> no ano, ${crTxt}${ok(dpp)?`, e a participação ${dpp>=0.0005?'subiu':dpp<=-0.0005?'caiu':'ficou estável'}${Math.abs(dpp)>=0.0005?' '+sqPP(Math.abs(dpp)).replace('+',''):''}`:''}. Em 12 meses, ${sqPct(c12)}.`:'',
     lucroTxt,
     ok(roe)?`ROE anualizado de <b>${fP(roe,1)}</b>${ok(roeMed)?`, ${roe>=roeMed?'acima':'abaixo'} da mediana dos 20 maiores grupos (${fP(roeMed,1)})`:''}${ok(mg)?`. Margem sobre PG+RGP de ${fP(mg,1)}${ok(mgMed)?` (mediana ${fP(mgMed,1)})`:''}`:''}.`:'',
