@@ -590,6 +590,29 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
 .filtros-base label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .filtros-base input{accent-color:var(--focus);width:15px;height:15px;margin:0}
 
+/* ---------- evolução do prêmio (aba Seguradora) */
+.ev .painel-h{align-items:center}
+.ev .chart{height:240px}
+.ev .rx-aviso{margin:0 0 14px}
+.ev-q{margin-top:22px}
+.ev-q>p{margin:0 0 8px;padding:7px 12px;border-left:3px solid var(--brand);background:var(--surface2);border-radius:0 10px 10px 0;font-size:13px;color:var(--ink2);line-height:1.5}
+.ev-q>p b{color:var(--ink)}
+.ev-rolo{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.ev-rolo table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:4px 3px;font-size:13px}
+.ev-rolo th,.ev-rolo td{border:0;padding:5px 8px;text-align:center}
+.ev-rolo thead th{font-size:11.5px;padding:3px 8px;cursor:default}
+.ev-rolo tbody tr{cursor:default}
+.ev-rolo tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;color:var(--ink2);font-size:13px;padding-left:0;text-transform:none;letter-spacing:0}
+.ev-rolo thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.ev-rolo td,.ev-rolo tbody tr:hover td{background:var(--surface2);border-radius:7px}
+.ev-rolo tr.ev-val td,.ev-rolo tbody tr.ev-val:hover td{background:none;color:var(--ink2)}
+.ev-rolo td.ev-ac{font-weight:600;box-shadow:inset 0 0 0 1px var(--line2)}
+.ev-rolo td.vazia{color:var(--muted)}
+.ev-rolo td i{font-style:normal;font-size:9.5px;margin-right:4px;vertical-align:1px}
+.ev-larga table{font-size:12.5px;border-spacing:3px}.ev-larga td,.ev-larga thead th{padding-left:3px;padding-right:3px}.ev-larga td i,.ev-cel td i{margin-right:2px}
+.ev-cel{display:none}
+@media (max-width:640px){.ev-larga{display:none}.ev-cel{display:block}.ev .chart{height:210px}.ev .painel-h .seg button{padding:4px 9px}.ev-cel table{border-spacing:3px;font-size:12.5px}.ev-cel td,.ev-cel th{padding-left:3px;padding-right:3px}}
+
 /* ---------- página de 1 minuto (tela e PDF): sempre clara, como uma folha */
 .um-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px auto 12px;max-width:820px}
 .um-barra .seg,.sq .painel-h .seg{flex-wrap:wrap;border-radius:20px;max-width:100%} .um-barra .seg button,.sq .painel-h .seg button{white-space:nowrap}
@@ -1718,13 +1741,13 @@ async function vSeguradora(){
   const ms=M.meses, anos=[...new Set(ms.map(m=>m.slice(0,4)))], ai=new Map(anos.map((a,i)=>[a,i]));
   const ultA=ms[ms.length-1], parcial=ultA.slice(4)!=='12';
   const rotA=anos.map(a=>a===ultA.slice(0,4)&&parcial?`${a} (até ${MES[+ultA.slice(4)-1]})`:a);
-  const S={}; const novo=()=>({g:anos.map(()=>[0,0,0,0]),m:anos.map(()=>[0,0,0,0])});
+  const S={}; const novo=()=>({g:anos.map(()=>[0,0,0,0]),m:anos.map(()=>[0,0,0,0]),mes:ms.map(()=>0)});
   S.total=novo();
   for(const [lid,rows] of Object.entries(R)){ const x=S[lid]=novo();
     for(const r of rows){ const a=ai.get(ms[r[0]].slice(0,4)), meu=M.cias[r[1]][2]===gk;
-      for(const alvo of [x,S.total]){ const mm=alvo.m[a]; mm[0]+=r[3]; mm[1]+=r[4]; mm[2]+=r[5]; mm[3]+=r[6]; if(meu){ const gg=alvo.g[a]; gg[0]+=r[3]; gg[1]+=r[4]; gg[2]+=r[5]; gg[3]+=r[6]; } } } }
+      for(const alvo of [x,S.total]){ const mm=alvo.m[a]; mm[0]+=r[3]; mm[1]+=r[4]; mm[2]+=r[5]; mm[3]+=r[6]; if(meu){ alvo.mes[r[0]]+=r[3]; const gg=alvo.g[a]; gg[0]+=r[3]; gg[1]+=r[4]; gg[2]+=r[5]; gg[3]+=r[6]; } } } }
   S.pessoas=novo();
-  for(const lid of PESSOAS){ if(!S[lid]) continue; for(const q of ['g','m']) S[lid][q].forEach((v,i)=>v.forEach((n,j)=>S.pessoas[q][i][j]+=n)); }
+  for(const lid of PESSOAS){ if(!S[lid]) continue; for(const q of ['g','m']) S[lid][q].forEach((v,i)=>v.forEach((n,j)=>S.pessoas[q][i][j]+=n)); S[lid].mes.forEach((n,i)=>S.pessoas.mes[i]+=n); }
   const ini=anos.findIndex((a,i)=>S.total.g[i][0]>0); const A=ini<0?[]:anos.slice(ini).map((a,k)=>k+ini);
   const kpi=(k,v,d,c='')=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="d">${d}</div></div>`;
   $('#s-corpo').className=''; $('#s-corpo').innerHTML=`
@@ -1746,6 +1769,7 @@ async function vSeguradora(){
    </div>
    <section class="painel" style="margin-bottom:22px"><div class="painel-h"><h2>Desempenho ano a ano</h2><p>prêmios, sinistros e comissões informados à SUSEP</p></div>
     <div class="painel-b"><div class="linhas" role="group" aria-label="Visão">${[['total','Total'],...(temPessoas?[['pessoas',COMPOSTAS.pessoas.nome]]:[]),...res.map(x=>[x.l.id,x.l.nome])].map(([k,n])=>`<button class="chip" data-visao="${k}" aria-pressed="${SV.visao===k}">${esc(n)}</button>`).join('')}</div></div></section>
+   <section class="painel ev" id="ev" style="margin-bottom:22px"></section>
    <div class="grade2">
     <section class="painel"><div class="painel-h"><h2>Prêmio, sinistros e comissões</h2><p>por ano</p></div><div class="painel-b"><div class="chart"><canvas id="ch-psc"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>Sinistralidade e comissão</h2><p>contra a média do mercado</p></div><div class="painel-b"><div class="chart"><canvas id="ch-ind"></canvas></div></div></section>
@@ -1755,6 +1779,12 @@ async function vSeguradora(){
    ${B&&B.anos&&Object.keys(B.anos).length?`<div class="grade2"><section class="painel"><div class="painel-h"><h2>Lucro e patrimônio</h2><p>balanço do grupo inteiro, por ano${B.ytd&&+D.bal.ate.slice(4)<12?' · '+D.bal.ate.slice(0,4)+' até '+MES[+D.bal.ate.slice(4)-1]:''}</p></div><div class="painel-b"><div class="chart"><canvas id="ch-anos"></canvas></div></div></section>
     <section class="painel"><div class="painel-h"><h2>ROE e índice combinado</h2><p>balanço do grupo inteiro, por ano${B.ytd&&+D.bal.ate.slice(4)<12?' · ROE de '+D.bal.ate.slice(0,4)+' anualizado':''}</p></div><div class="painel-b"><div class="chart"><canvas id="ch-roe"></canvas></div></div></section></div>`:''}
    <p class="nota" style="margin-bottom:26px">${parcial?`${ultA.slice(0,4)} vai só até ${rotMes(ultA)}. `:''}Empresas do grupo: ${esc(cias.join(', '))}.</p>`;
+  // evolução do prêmio, mês a mês; o aviso é o mesmo critério da página de 1 minuto (balanço x conta por ramo)
+  const noAno=S.total.g[anos.length-1][0], balAno=B&&B.ytd&&D.bal.ate===ultA?B.ytd.premio_emitido:null;
+  const comVida=['total','pessoas',...PESSOAS].includes(SV.visao);
+  evCtx={ms,v:(S[SV.visao]||S.total).mes,nome:SV.visao==='total'?'todos os ramos':nomeLinha(SV.visao),
+    aviso:comVida&&ok(balAno)&&balAno-noAno>=5e5?`<p class="rx-aviso"><b>Atenção:</b> o balanço mostra ${fV(balAno)} de prêmio em ${ultA.slice(0,4)}, e a conta por ramo, usada aqui, ${fV(noAno)}. Provável capitalização de seguro de vida, ainda não conferida. O prêmio pode estar bem abaixo do real, e as variações valem só para a parte contada por ramo.</p>`:''};
+  evDesenha();
   // gráficos
   const X=S[SV.visao]||S.total, lab=A.map(i=>rotA[i]), foc=css('--focus');
   const nomeCurto=(M.grupos[gk][1]||'').length>22?(M.grupos[gk][1]).slice(0,20)+'…':M.grupos[gk][1];
@@ -1793,6 +1823,56 @@ async function vSeguradora(){
       {label:'ROE',data:anosB.map(x=>x.pl>0&&x.t.lucro!=null?x.t.lucro*x.anual/x.pl:null),borderColor:foc,borderWidth:3,pointRadius:3,tension:.25,segment:{borderDash:c=>anosB[c.p1DataIndex].parc?[5,4]:undefined}},
       {label:'Índice combinado',data:anosB.map(x=>icDe(x.t)),borderColor:css('--brand'),borderWidth:3,pointRadius:3,tension:.25,segment:{borderDash:c=>anosB[c.p1DataIndex].parc?[5,4]:undefined}}]},options:o6}); }
 }
+// ---------- evolução do prêmio: gráfico + dois quadros de variação ----------
+let evCtx=null;
+const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const evRot=m=>MES[+m.slice(4)-1]+'/'+m.slice(2,4);
+// variação que não engana: sem base positiva ou com prêmio negativo não há percentual
+function evVar(a,b){ return !ok(a)||!ok(b)?{m:'sem dado'}:b<=0?{m:b<0?'prêmio negativo no mês de comparação':'sem prêmio no mês de comparação'}:a<0?{m:'prêmio negativo (cancelamentos maiores que as vendas)'}:{v:a/b-1}; }
+function evCel(x,tit,ac=''){
+  if(!ok(x.v)) return `<td class="vazia ${ac}" title="${esc(tit+(x.m?': '+x.m:''))}">—</td>`;
+  const v=Math.abs(x.v)<.0005?0:x.v;
+  return `<td class="${cl(v)} ${ac}" title="${esc(tit)}">${v>0?'<i>▲</i>':v<0?'<i>▼</i>':''}${v>9.99?'>+999%':fP(v,1,true)}</td>`;
+}
+function evDesenha(){
+  const el=$('#ev'), c=evCtx; if(!el||!c) return;
+  if(D.charts.ev){ D.charts.ev.destroy(); delete D.charts.ev; }
+  const {ms,v}=c, n=ms.length, per=SV.ev||'36', ini0=v.findIndex(x=>x!==0);
+  const de=Math.max(ini0<0?n:ini0, per==='tudo'?0:n-(+per)), idx=[...Array(n).keys()].slice(de);
+  const seg=`<div class="seg" role="group" aria-label="Período da evolução">${[['12','12 meses'],['24','24'],['36','36'],['tudo','Tudo']].map(([k,r])=>`<button data-ev="${k}" aria-pressed="${per===k}">${r}</button>`).join('')}</div>`;
+  const cab=`<div class="painel-h"><div><h2>Evolução do prêmio</h2><p>${esc(c.nome)}</p></div>${seg}</div>`;
+  if(!idx.some(i=>v[i]!==0)){ el.innerHTML=cab+'<div class="painel-b"><div class="vazio">Sem prêmio informado neste período.</div></div>'; return; }
+  const maior=Math.max(...idx.map(i=>Math.abs(v[i]))), mi=maior>=1e3, val=x=>mi?fBR(x/1e3,maior>=1e5?0:1):fBR(x,0);
+  const ult=ms[n-1], mesN=+ult.slice(4), anoU=+ult.slice(0,4);
+  // quadro 1: cada mês contra o mês anterior
+  const q1=`<div class="ev-rolo" id="ev-rolo" tabindex="0" role="region" aria-label="Variação mês a mês"><table><thead><tr><th></th>${idx.map(i=>`<th scope="col">${evRot(ms[i])}</th>`).join('')}</tr></thead><tbody>
+    <tr><th scope="row">Variação</th>${idx.map(i=>evCel(i?evVar(v[i],v[i-1]):{m:'início da base'},i?`${evRot(ms[i])}: ${fV(v[i])} · ${evRot(ms[i-1])}: ${fV(v[i-1])}`:evRot(ms[i]))).join('')}</tr>
+    <tr class="ev-val"><th scope="row">R$ ${mi?'mi':'mil'}</th>${idx.map(i=>`<td>${val(v[i])}</td>`).join('')}</tr></tbody></table></div>`;
+  // quadro 2: cada mês contra o mesmo mês do ano anterior, um ano por linha
+  const pos=new Map(ms.map((m,i)=>[m,i])), at=(a,m)=>pos.get(a+String(m).padStart(2,'0'));
+  const nAnos=per==='tudo'?99:Math.ceil(+per/12), anos=[];
+  for(let a=anoU;a>+ms[0].slice(0,4)&&anos.length<nAnos;a--){ const f=at(a,a===anoU?mesN:12); if(ini0<=f-12) anos.push(a); }
+  const cel=(a,m)=>{ const i=at(a,m); return i==null?evCel({},`${MES[m-1]}/${a} ainda não divulgado`):evCel(evVar(v[i],v[i-12]),`${evRot(ms[i])}: ${fV(v[i])} · ${evRot(ms[i-12])}: ${fV(v[i-12])}`); };
+  const acum=a=>{ const ate=a===anoU?mesN:12, s=x=>{ let t=0; for(let m=1;m<=ate;m++) t+=v[at(x,m)]; return t; }, A=s(a), B=s(a-1);
+    const x=ini0>at(a-1,1)?{m:'a seguradora não tinha prêmio desde janeiro do ano anterior'}:evVar(A,B);
+    return evCel(x,`${ate<12?'jan a '+MES[ate-1]:'ano'} de ${a}: ${fV(A)} · mesmo período de ${a-1}: ${fV(B)}`,'ev-ac'); };
+  const doze=[...Array(12).keys()].map(k=>k+1);
+  const q2=!anos.length?'<p class="nota">Ainda não há 12 meses de histórico para comparar.</p>':`
+    <div class="ev-rolo ev-larga"><table><thead><tr><th></th>${doze.map(m=>`<th scope="col">${MES[m-1]}</th>`).join('')}<th scope="col">No ano</th></tr></thead><tbody>${anos.map(a=>`<tr><th scope="row">${a} x ${a-1}</th>${doze.map(m=>cel(a,m)).join('')}${acum(a)}</tr>`).join('')}</tbody></table></div>
+    <div class="ev-rolo ev-cel"><table><thead><tr><th></th>${anos.map(a=>`<th scope="col">${String(a).slice(2)} x ${String(a-1).slice(2)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">No ano</th>${anos.map(acum).join('')}</tr>${doze.map(m=>`<tr><th scope="row">${MES[m-1]}</th>${anos.map(a=>cel(a,m)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  el.innerHTML=`${cab}<div class="painel-b">${c.aviso}
+    <div class="chart"><canvas id="ch-ev" role="img" aria-label="Prêmio emitido por mês"></canvas></div>
+    <div class="ev-q"><p><b>Mês contra o mês anterior.</b> De ${evRot(ms[de])} a ${evRot(ult)} (${idx.length} ${idx.length===1?'mês':'meses'})${idx.length>12?'; role para o lado para ver os mais antigos':''}.</p>${q1}</div>
+    <div class="ev-q"><p><b>Mês contra o mesmo mês do ano anterior.</b> ${anos.length?`"No ano" soma de janeiro ${mesN<12?`a ${MESL[mesN-1]} em ${anoU}${anos.length>1?'; nos anos fechados, o ano inteiro':''}`:'a dezembro'}, sempre contra o mesmo período do ano anterior.`:''}</p>${q2}</div>
+    <p class="nota" style="margin:12px 0 0">Prêmio emitido informado à SUSEP, sem descontar a inflação. O traço (—) marca mês ainda não divulgado ou sem base para comparar.</p></div>`;
+  const rolo=$('#ev-rolo'); rolo.scrollLeft=rolo.scrollWidth;   // abre nos meses mais recentes
+  const med=i=>i<11||i-11<ini0?null:v.slice(i-11,i+1).reduce((s,x)=>s+x,0)/12;
+  const o=optsBase(fV); o.scales.x.ticks.maxTicksLimit=innerWidth<641?6:12; o.scales.x.ticks.maxRotation=0;
+  D.charts.ev=new Chart($('#ch-ev'),{data:{labels:idx.map(i=>evRot(ms[i])),datasets:[
+    {type:'bar',label:'Prêmio do mês',order:2,data:idx.map(i=>v[i]),backgroundColor:css('--r3'),borderRadius:4},
+    {type:'line',label:'Média dos últimos 12 meses',order:1,data:idx.map(med),borderColor:css('--focus'),backgroundColor:css('--focus'),borderWidth:2.5,pointRadius:0,tension:.25}]},options:o});
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-ev]'); if(b){ SV.ev=b.dataset.ev; evDesenha(); const f=document.querySelector(`[data-ev="${SV.ev}"]`); if(f) f.focus({preventScroll:true}); } });
 document.addEventListener('click',e=>{ const v=e.target.closest('[data-visao]'); if(v){ SV.visao=v.dataset.visao; const y=scrollY; vSeguradora().then(()=>window.scrollTo({top:y})); } });
 
 // ============================ notícias ============================
@@ -1830,6 +1910,7 @@ function vComo(){
     <li><b>Sinistralidade:</b> sinistros ocorridos ÷ prêmio ganho. Quanto do prêmio voltou para os segurados.</li>
     <li><b>Comissão:</b> despesas de comercialização ÷ prêmio ganho. Quanto ficou com corretores e canais de venda.</li>
     <li><b>Período:</b> 12 meses, no ano, um trimestre fechado, um mês ou um ano. Sempre contra o mesmo período do ano anterior. Um mês só oscila bastante.</li>
+    <li><b>Evolução do prêmio</b> (aba Seguradora): o primeiro quadro compara cada mês com o mês anterior e oscila com a época do ano; o segundo compara com o mesmo mês do ano anterior, o que tira esse efeito.</li>
     <li><b>Despesa administrativa:</b> a do balanço de cada grupo, em % do prêmio ganho. O SES não a traz por ramo, então o percentual é o do grupo inteiro (quem tem previdência carrega também o custo dela). Em mês ou trimestre vale o balanço de 12 meses ou do ano. Onde não há balanço que sirva, entra o percentual que você informa (15% de início), marcado com *.</li>
     <li><b>Combined estimado:</b> sinistralidade + comissão + despesa administrativa. Abaixo de 100% sobra margem operacional; acima, falta.</li>
     <li><b>Lucro ou prejuízo estimado:</b> prêmio ganho − sinistros − comissões − despesa administrativa. É uma aproximação do resultado operacional: não inclui resultado financeiro, resseguro, tributos nem outras despesas.</li>
