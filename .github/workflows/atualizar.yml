@@ -2,11 +2,16 @@ name: Atualizar dados
 
 on:
   schedule:
-    - cron: "40 9 * * *"   # todo dia às 06:40 (Brasília): notícias sempre; SUSEP só quando a base muda
+    - cron: "40 9 * * 0,2-6"   # terça a domingo, 06:40 (Brasília): só notícias
+    - cron: "40 12 * * 1"      # segunda, 09:40 (Brasília): rodada completa (SUSEP, IPCA, corretores e notícias)
   workflow_dispatch:
     inputs:
       forcar:
         description: "Baixar a base da SUSEP mesmo sem mudança"
+        type: boolean
+        default: false
+      so_noticias:
+        description: "Só atualizar as notícias (não consulta a SUSEP)"
         type: boolean
         default: false
 
@@ -28,7 +33,16 @@ jobs:
           python-version: "3.12"
       - name: Atualizar SUSEP e notícias
         id: atualizar
-        run: python pipeline/atualizar.py ${{ github.event.inputs.forcar == 'true' && '--forcar' || '' }}
+        # agendada: só a de segunda é completa. Manual: completa, a menos que se marque "só notícias".
+        env:
+          SO_NOTICIAS: ${{ github.event.inputs.so_noticias == 'true' || (github.event_name == 'schedule' && github.event.schedule != '40 12 * * 1') }}
+          FORCAR: ${{ github.event.inputs.forcar == 'true' }}
+        run: |
+          if [ "$FORCAR" = "true" ]; then modo=--forcar
+          elif [ "$SO_NOTICIAS" = "true" ]; then modo=--so-noticias
+          else modo=; fi
+          echo "modo: ${modo:-completo}"
+          python pipeline/atualizar.py $modo
       - name: Gravar no repositório
         if: ${{ success() || (failure() && steps.atualizar.outputs.parcial == 'sim') }}
         run: |
