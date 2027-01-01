@@ -823,7 +823,39 @@ function moveP(){ const nav=document.querySelector('nav.abas'), b=nav&&nav.query
   let p=nav.querySelector('.pilula'); if(!p){ p=document.createElement('span'); p.className='pilula'; p.style.transition='none'; nav.prepend(p); nav.classList.add('com-pilula'); requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transition='')); }
   p.style.width=b.offsetWidth+'px'; p.style.height=b.offsetHeight+'px'; p.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`; }
 addEventListener('resize',moveP);
-function setAba(a){ ST.aba=a; document.querySelectorAll('nav.abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===a)); moveP(); render(); window.scrollTo({top:0}); }
+// ============================ endereço por aba ============================
+// cada aba tem um endereço próprio (/mercado, /mapa…): o medidor de visitas conta as páginas pelo endereço.
+// Para o link direto funcionar, cada endereço tem um arquivo curto em docs/ (mercado.html etc.) que abre esta página.
+const ROTAS={corrida:'',mercado:'mercado',mapa:'mapa',comparar:'comparar',seguradora:'seguradora',resultados:'resultados',noticias:'noticias',como:'como-ler'};
+const BASE=location.pathname.replace(/[^/]*$/,'');
+const temRota=a=>Object.prototype.hasOwnProperty.call(ROTAS,a);
+const abaDoEndereco=()=>Object.keys(ROTAS).find(k=>ROTAS[k]===location.pathname.slice(BASE.length));
+function poeEndereco(a,troca){ if(!temRota(a)) return; const u=BASE+ROTAS[a]; if(location.pathname===u&&!location.search) return;
+  try{ history[troca?'replaceState':'pushState']({aba:a},'',u+location.hash); }catch{} }
+addEventListener('popstate',()=>{ if(D.meta) setAba(abaDoEndereco()||'corrida',true); });
+
+// ============================ medidor de visitas ============================
+// Cloudflare Web Analytics (sem cookies). Só conta no domínio do site.
+// Para não contar os próprios acessos: abrir uma vez, em cada aparelho, o endereço do site com ?nao-contar (?contar desfaz).
+const MEDIDOR_TOKEN='';   // código do site no Cloudflare; vazio = medidor desligado
+const NAO_CONTAR='mirante-nao-contar';
+function aviso(texto){ const d=document.createElement('div'); d.textContent=texto; d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;background:#0f3d4c;color:#fff;padding:12px 18px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:90vw;text-align:center';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),7000); }
+function escolheContagem(){ const q=new URLSearchParams(location.search);
+  try{ if(q.has('nao-contar')){ localStorage.setItem(NAO_CONTAR,'1'); aviso('Pronto: as visitas deste navegador não entram na contagem.'); }
+    else if(q.has('contar')){ localStorage.removeItem(NAO_CONTAR); aviso('Este navegador voltou a entrar na contagem.'); } }
+  catch{ aviso('Este navegador não deixou guardar a escolha. As visitas continuam contando.'); } }
+function ligaMedidor(){
+  if(!MEDIDOR_TOKEN||!/^(www\.)?miranteseg\.com\.br$/.test(location.hostname)) return;
+  try{ if(localStorage.getItem(NAO_CONTAR)) return; }catch{}
+  const s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon',JSON.stringify({token:MEDIDOR_TOKEN})); document.body.appendChild(s);
+}
+// quem entra por um link direto (ex.: /mapa) passa pelo arquivo curto: devolve de onde a pessoa veio
+try{ const de=sessionStorage.getItem('mirante-veio-de'); if(de!==null){ sessionStorage.removeItem('mirante-veio-de'); Object.defineProperty(document,'referrer',{get:()=>de,configurable:true}); } }catch{}
+
+function setAba(a,semEndereco){ if(!semEndereco) poeEndereco(a); ST.aba=a; document.querySelectorAll('nav.abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===a)); moveP(); render(); window.scrollTo({top:0}); }
 function filtrosHTML(opts={}){
   const M=D.meta, prim=['vida','prestamista','ap','pessoas_outros','pessoas'], outros=M.linhas.filter(l=>!PESSOAS.includes(l.id)&&l.registros>0).map(l=>l.id).concat(['todas']);
   const ramos=ramosDaLinha(ST.linha);
@@ -1878,7 +1910,7 @@ document.addEventListener('click',e=>{ const v=e.target.closest('[data-visao]');
 // ============================ notícias ============================
 function notHTML(it,comSeg){
   const d=it.data.split('-').reverse().slice(0,2).join('/');
-  return `<article class="nt"><time datetime="${esc(it.data)}">${d}/${it.data.slice(2,4)}</time><div><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.titulo)}</a>
+  return `<article class="nt"><time datetime="${esc(it.data)}">${d}/${it.data.slice(2,4)}</time><div><a href="${/^https?:\/\//i.test(it.link)?esc(it.link):'#'}" target="_blank" rel="noopener">${esc(it.titulo)}</a>
    <div class="meta">${comSeg?`<span class="tag ins">${esc(comSeg)}</span>`:''}${(it.temas||[]).filter(t=>t!=='Geral').map(t=>`<span class="tag ${esc(t)}">${esc(t)}</span>`).join('')}<span>${esc(it.fonte||'')}</span></div></div></article>`;
 }
 function vNoticias(){
@@ -2594,8 +2626,11 @@ $('#tema').addEventListener('click',()=>{ const escuro=document.documentElement.
   if(!['12m','ytd','tri','mes'].includes(ST.per)&&!M.meses.some(m=>m.startsWith(ST.per))) ST.per='12m';
   const opts=[...M.grupos.keys()].filter(i=>!semBanco.has(i)).sort((a,b)=>M.grupos[a][1].localeCompare(M.grupos[b][1],'pt'));
   $('#foco').innerHTML=opts.map(i=>`<option value="${i}" ${i===ST.foco?'selected':''}>${esc(M.grupos[i][1])}</option>`).join('');
-  let aba='corrida'; try{ aba=sessionStorage.getItem('mirante-aba')||aba; sessionStorage.removeItem('mirante-aba'); }catch{}
-  rodape(); setAba(aba);
+  // aba inicial: a do link direto, a de antes de recarregar, a do endereço ou a Corrida
+  let guardada=null; try{ guardada=sessionStorage.getItem('mirante-aba'); sessionStorage.removeItem('mirante-aba'); }catch{}
+  const pedida=new URLSearchParams(location.search).get('aba');
+  const aba=[pedida,guardada,abaDoEndereco()].find(a=>a&&temRota(a))||'corrida';
+  escolheContagem(); rodape(); poeEndereco(aba,true); setAba(aba,true); ligaMedidor();
   carregaLogos().then(L=>{ if(L&&Object.keys(L).length&&ST.aba!=='corrida') render(); });
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(moveP);
 })();
