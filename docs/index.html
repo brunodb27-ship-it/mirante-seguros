@@ -837,7 +837,7 @@ addEventListener('popstate',()=>{ if(D.meta) setAba(abaDoEndereco()||'corrida',t
 // ============================ medidor de visitas ============================
 // Cloudflare Web Analytics (sem cookies). Só conta no domínio do site.
 // Para não contar os próprios acessos: abrir uma vez, em cada aparelho, o endereço do site com ?nao-contar (?contar desfaz).
-const MEDIDOR_TOKEN='';   // código do site no Cloudflare; vazio = medidor desligado
+const MEDIDOR_TOKEN='835c3e269593437cabdc99dfdf11e8a7';   // código público do site no Cloudflare; vazio = medidor desligado
 const NAO_CONTAR='mirante-nao-contar';
 function aviso(texto){ const d=document.createElement('div'); d.textContent=texto; d.setAttribute('role','status');
   d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;background:#0f3d4c;color:#fff;padding:12px 18px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:90vw;text-align:center';
@@ -849,7 +849,7 @@ function escolheContagem(){ const q=new URLSearchParams(location.search);
 function ligaMedidor(){
   if(!MEDIDOR_TOKEN||!/^(www\.)?miranteseg\.com\.br$/.test(location.hostname)) return;
   try{ if(localStorage.getItem(NAO_CONTAR)) return; }catch{}
-  const s=document.createElement('script'); s.defer=true; s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  const s=document.createElement('script'); s.type='module'; s.src='https://static.cloudflareinsights.com/beacon.min.js';
   s.setAttribute('data-cf-beacon',JSON.stringify({token:MEDIDOR_TOKEN})); document.body.appendChild(s);
 }
 // quem entra por um link direto (ex.: /mapa) passa pelo arquivo curto: devolve de onde a pessoa veio
