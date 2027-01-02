@@ -185,6 +185,10 @@ tr.foco .barra{background:var(--focus)}
 
 .como h3{font:650 17px var(--f-disp);margin:22px 0 6px}
 .como p,.como li{color:var(--ink2);max-width:75ch}
+.contato h3{font:650 17px var(--f-disp);margin:12px 0 6px}
+.contato p{color:var(--ink2);max-width:60ch}
+.contato .email{display:inline-block;margin:6px 0 4px;padding:13px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+.contato .autor{margin-top:20px;font-size:12px;color:var(--muted)}
 
 
 /* corrida */
@@ -678,6 +682,7 @@ body.na-corrida{background:radial-gradient(1200px 700px at 85% 0,#16394A 0,trans
     <button role="tab" data-aba="resultados">Resultados</button>
     <button role="tab" data-aba="noticias">Notícias</button>
     <button role="tab" data-aba="como">Como ler</button>
+    <button role="tab" data-aba="contato">Contato</button>
   </nav>
   <div class="top-dir">
     <div class="foco-sel" title="A seguradora em destaque em todas as telas"><span class="pin"></span><label for="foco">Em destaque</label><select id="foco"></select></div>
@@ -826,7 +831,7 @@ addEventListener('resize',moveP);
 // ============================ endereço por aba ============================
 // cada aba tem um endereço próprio (/mercado, /mapa…): o medidor de visitas conta as páginas pelo endereço.
 // Para o link direto funcionar, cada endereço tem um arquivo curto em docs/ (mercado.html etc.) que abre esta página.
-const ROTAS={corrida:'',mercado:'mercado',mapa:'mapa',comparar:'comparar',seguradora:'seguradora',resultados:'resultados',noticias:'noticias',como:'como-ler'};
+const ROTAS={corrida:'',mercado:'mercado',mapa:'mapa',comparar:'comparar',seguradora:'seguradora',resultados:'resultados',noticias:'noticias',como:'como-ler',contato:'contato'};
 const BASE=location.pathname.replace(/[^/]*$/,'');
 const temRota=a=>Object.prototype.hasOwnProperty.call(ROTAS,a);
 const abaDoEndereco=()=>Object.keys(ROTAS).find(k=>ROTAS[k]===location.pathname.slice(BASE.length));
@@ -871,7 +876,7 @@ function filtrosHTML(opts={}){
 }
 function render(){
   Object.values(D.charts).forEach(c=>c&&c.destroy()); D.charts={}; icDestroi(); mpDestroi();
-  const v={mapa:vMapa,corrida:vCorrida,cidade:vCidade,mercado:vMercado,comparar:vComparar,seguradora:vSeguradora,resultados:vResultados,noticias:vNoticias,como:vComo}[ST.aba];
+  const v={mapa:vMapa,corrida:vCorrida,cidade:vCidade,mercado:vMercado,comparar:vComparar,seguradora:vSeguradora,resultados:vResultados,noticias:vNoticias,como:vComo,contato:vContato}[ST.aba];
   document.body.classList.toggle('na-corrida',ST.aba==='corrida');
   v();
 }
@@ -1953,6 +1958,19 @@ function vComo(){
    <h3>Linhas de negócio</h3><p>Cada ramo da SUSEP entra em uma linha. Vida reúne vida em grupo, vida individual e os ramos de vida em extinção. Prestamista e acidentes pessoais ficam separados. Previdência (VGBL e PGBL) e DPVAT não entram. Dentro de cada linha você pode marcar e desmarcar os ramos.</p>
    <h3>Notícias</h3><p>Buscadas todo dia no Google Notícias pelo nome de cada grupo grande. Só entra o título que cita a seguradora (ou, no mercado em geral, que fala de seguro). O tema (produto, marketing, resultado…) é identificado pelas palavras do título.</p>
    <h3>Aviso</h3><p>Painel independente feito com dados públicos. Não tem vínculo nem validação da SUSEP ou de qualquer seguradora.</p>
+  </div></section>`;
+}
+
+// ============================ contato ============================
+const CONTATO_EMAIL='contato@miranteseg.com.br';
+const CONTATO_AUTOR='Bruno Mendonça';   // vazio = página sem nome
+function vContato(){
+  $('#app').innerHTML=`<section class="abertura"><h1>Contato</h1><div class="sub"><span>sugestões, dúvidas ou algum número que pareça errado</span></div></section>
+  <section class="painel contato" style="margin:18px 0 26px"><div class="painel-b">
+   <h3>Escreva para o Mirante</h3>
+   <a class="email" href="mailto:${CONTATO_EMAIL}">${CONTATO_EMAIL}</a>
+   <p>Se for sobre um número, diga a seguradora, a aba e o período. Assim fica mais fácil conferir.</p>
+   <p>Painel independente feito com dados públicos. Não tem vínculo nem validação da SUSEP ou de qualquer seguradora.</p>${CONTATO_AUTOR?`\n   <p class="autor">Criado por ${esc(CONTATO_AUTOR)}</p>`:''}
   </div></section>`;
 }
 
